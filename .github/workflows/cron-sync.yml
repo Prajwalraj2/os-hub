@@ -1,0 +1,188 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# GitHub Actions Cron Workflow for OpenSource Hub
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# This workflow runs scheduled jobs to keep our project database fresh.
+# GitHub Actions provides FREE cron job execution!
+#
+# JOBS:
+# 1. sync-projects: Runs every 6 hours - updates existing projects
+# 2. discover-projects: Runs daily at midnight - finds new projects
+#
+# HOW IT WORKS:
+# - GitHub Actions triggers at scheduled times
+# - Sends POST request to our API endpoints
+# - Our API does the actual work (fetch from GitHub, update DB)
+# - Logs results for monitoring
+#
+# COST: $0 (GitHub Actions is free for public repos, 2000 mins/month for private)
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: Sync Projects
+
+on:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # SCHEDULE (Cron Syntax)
+  # ═══════════════════════════════════════════════════════════════════════════
+  # Cron format: minute hour day-of-month month day-of-week
+  # Examples:
+  #   "0 * * * *"     = Every hour at minute 0
+  #   "0 */6 * * *"   = Every 6 hours
+  #   "0 0 * * *"     = Every day at midnight UTC
+  #   "30 2 * * 1"    = Every Monday at 2:30 AM UTC
+  schedule:
+    # Sync existing projects every 6 hours
+    # Runs at: 00:00, 06:00, 12:00, 18:00 UTC
+    - cron: "0 */6 * * *"
+    
+    # Discover new projects once per day at midnight UTC
+    - cron: "0 0 * * *"
+  
+  # ═══════════════════════════════════════════════════════════════════════════
+  # MANUAL TRIGGER
+  # ═══════════════════════════════════════════════════════════════════════════
+  # Allows you to run the workflow manually from GitHub Actions UI
+  # Useful for testing or forcing an immediate sync
+  workflow_dispatch:
+    inputs:
+      job_type:
+        description: 'Which job to run'
+        required: true
+        default: 'sync'
+        type: choice
+        options:
+          - sync
+          - discover
+          - both
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ENVIRONMENT VARIABLES
+# ═══════════════════════════════════════════════════════════════════════════════
+# These are loaded from GitHub Secrets (Settings → Secrets → Actions)
+env:
+  # Your deployed Vercel/production URL
+  API_BASE_URL: ${{ secrets.API_BASE_URL }}
+  # Secret key to authorize cron requests
+  CRON_SECRET: ${{ secrets.CRON_SECRET }}
+
+jobs:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB 1: SYNC EXISTING PROJECTS
+  # ═══════════════════════════════════════════════════════════════════════════
+  # Updates projects that are "stale" based on their sync tier
+  sync-projects:
+    name: 🔄 Sync Projects
+    runs-on: ubuntu-latest
+    
+    # Only run if:
+    # - It's the 6-hour schedule, OR
+    # - Manual trigger with 'sync' or 'both'
+    if: |
+      github.event.schedule == '0 */6 * * *' ||
+      github.event_name == 'workflow_dispatch' && (github.event.inputs.job_type == 'sync' || github.event.inputs.job_type == 'both')
+    
+    steps:
+      - name: 📋 Log Start
+        run: |
+          echo "🔄 Starting project sync..."
+          echo "Time: $(date)"
+          echo "Trigger: ${{ github.event_name }}"
+      
+      - name: 🚀 Call Sync API
+        id: sync
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            "${{ env.API_BASE_URL }}/api/cron/sync-projects" \
+            -H "Authorization: Bearer ${{ env.CRON_SECRET }}" \
+            -H "Content-Type: application/json")
+          
+          # Extract HTTP status code (last line)
+          http_code=$(echo "$response" | tail -n1)
+          # Extract response body (everything except last line)
+          body=$(echo "$response" | sed '$d')
+          
+          echo "HTTP Status: $http_code"
+          echo "Response: $body"
+          
+          # Fail if not 2xx
+          if [[ ! "$http_code" =~ ^2 ]]; then
+            echo "❌ Sync failed with status $http_code"
+            exit 1
+          fi
+          
+          echo "✅ Sync completed successfully!"
+      
+      - name: 📊 Log Results
+        if: always()
+        run: |
+          echo "Sync job finished at $(date)"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # JOB 2: DISCOVER NEW PROJECTS
+  # ═══════════════════════════════════════════════════════════════════════════
+  # Searches GitHub for new quality projects to add
+  discover-projects:
+    name: 🔍 Discover Projects
+    runs-on: ubuntu-latest
+    
+    # Only run if:
+    # - It's the midnight schedule, OR
+    # - Manual trigger with 'discover' or 'both'
+    if: |
+      github.event.schedule == '0 0 * * *' ||
+      github.event_name == 'workflow_dispatch' && (github.event.inputs.job_type == 'discover' || github.event.inputs.job_type == 'both')
+    
+    steps:
+      - name: 📋 Log Start
+        run: |
+          echo "🔍 Starting project discovery..."
+          echo "Time: $(date)"
+          echo "Trigger: ${{ github.event_name }}"
+      
+      - name: 🚀 Call Discovery API
+        id: discover
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            "${{ env.API_BASE_URL }}/api/cron/discover-projects" \
+            -H "Authorization: Bearer ${{ env.CRON_SECRET }}" \
+            -H "Content-Type: application/json")
+          
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          
+          echo "HTTP Status: $http_code"
+          echo "Response: $body"
+          
+          if [[ ! "$http_code" =~ ^2 ]]; then
+            echo "❌ Discovery failed with status $http_code"
+            exit 1
+          fi
+          
+          echo "✅ Discovery completed successfully!"
+      
+      - name: 📊 Log Results
+        if: always()
+        run: |
+          echo "Discovery job finished at $(date)"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SETUP INSTRUCTIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# 1. Deploy your app to Vercel (or any hosting)
+#
+# 2. Add GitHub Secrets (Settings → Secrets and variables → Actions):
+#    - API_BASE_URL: https://your-app.vercel.app
+#    - CRON_SECRET: your-secret-key (same as in your .env)
+#
+# 3. Push this file to .github/workflows/cron-sync.yml
+#
+# 4. GitHub will automatically run the jobs on schedule!
+#
+# 5. To test manually:
+#    - Go to Actions tab → "Sync Projects" → "Run workflow"
+#    - Select job type and click "Run workflow"
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+

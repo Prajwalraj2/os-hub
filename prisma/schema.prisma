@@ -1,0 +1,225 @@
+// OpenSource Hub - Database Schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUTH.JS TABLES (Required for authentication)
+// ═══════════════════════════════════════════════════════════════
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROJECT - Stores open source projects from GitHub
+// ═══════════════════════════════════════════════════════════════
+
+model Project {
+  id          String   @id @default(cuid())
+  
+  // GitHub identifiers
+  githubId    Int      @unique
+  fullName    String   @unique  // e.g., "vercel/next.js"
+  owner       String              // e.g., "vercel"
+  name        String              // e.g., "next.js"
+  
+  // Basic info
+  description String?
+  avatarUrl   String?
+  homepageUrl String?
+  
+  // Stats
+  stars       Int      @default(0)
+  forks       Int      @default(0)
+  watchers    Int      @default(0)
+  openIssues  Int      @default(0)
+  
+  // Metadata
+  language    String?             // Primary language
+  topics      String[]            // Array of topic tags
+  license     String?
+  
+  // Flags
+  isArchived  Boolean  @default(false)
+  isFork      Boolean  @default(false)
+  
+  // Contribution info
+  hasGoodFirstIssues Boolean @default(false)
+  goodFirstIssueCount Int    @default(0)
+  
+  // Health metrics (we'll calculate these)
+  healthScore Int?                // 0-100 score
+  healthGrade String?             // A+, A, B, C, D, F
+  
+  // ═══════════════════════════════════════════════════════════════
+  // SYNC TIER - Determines how often this project gets updated
+  // ═══════════════════════════════════════════════════════════════
+  // "hot"      = 50k+ stars, sync every 6 hours
+  // "popular"  = 5k-50k stars, sync every 24 hours
+  // "active"   = 1k-5k stars, sync every 3 days
+  // "standard" = <1k stars, sync weekly
+  syncTier    String   @default("standard")
+  
+  // Timestamps
+  githubCreatedAt DateTime?       // When repo was created on GitHub
+  githubPushedAt  DateTime?       // Last push to GitHub
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastSyncedAt    DateTime?       // When we last synced from GitHub
+
+  // ═══════════════════════════════════════════════════════════════
+  // RELATIONS
+  // ═══════════════════════════════════════════════════════════════
+  issues      Issue[]             // Good first issues for this project
+
+  // Indexes for fast queries
+  @@index([language])
+  @@index([stars])
+  @@index([healthScore])
+  @@index([hasGoodFirstIssues])
+  @@index([syncTier])
+  @@index([lastSyncedAt])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ISSUE - Stores "good first issue" labeled issues from GitHub
+// ═══════════════════════════════════════════════════════════════
+// We ONLY store issues that beginners can work on:
+// - "good first issue" label
+// - "help wanted" label
+// - "beginner" label
+// We DON'T store all issues - that would be millions!
+
+model Issue {
+  id          String   @id @default(cuid())
+  
+  // Link to project
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  // GitHub identifiers
+  // Using BigInt because GitHub issue IDs exceed 2.1 billion (32-bit max)
+  githubId    BigInt   @unique        // GitHub's issue ID
+  number      Int                     // Issue number (#1234)
+  
+  // Issue content
+  title       String
+  body        String?  @db.Text       // Issue description (can be long)
+  url         String                  // Direct link to GitHub issue
+  
+  // Status
+  state       String   @default("open")  // "open" or "closed"
+  
+  // Labels (stored as array of strings)
+  // e.g., ["good first issue", "bug", "documentation"]
+  labels      String[]
+  
+  // Author info
+  authorUsername  String
+  authorAvatar    String?
+  
+  // Engagement
+  comments    Int      @default(0)
+  reactions   Int      @default(0)    // 👍 reactions count
+  
+  // Timestamps
+  githubCreatedAt DateTime            // When issue was opened
+  githubUpdatedAt DateTime            // Last activity on issue
+  lastSyncedAt    DateTime @default(now())
+  
+  // Indexes for fast queries
+  @@index([projectId])
+  @@index([state])
+  @@index([githubCreatedAt])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SYNC LOG - Tracks sync operations for monitoring & debugging
+// ═══════════════════════════════════════════════════════════════
+// Every time a cron job runs, we log what happened.
+// Useful for:
+// - Debugging failed syncs
+// - Monitoring sync health
+// - Tracking rate limit usage
+
+model SyncLog {
+  id          String   @id @default(cuid())
+  
+  // What kind of sync was this?
+  // "update"   = Refreshed existing projects
+  // "discover" = Found new projects
+  // "issues"   = Synced issues for projects
+  type        String
+  
+  // Results
+  status      String   @default("success")  // "success", "partial", "failed"
+  
+  // Counts
+  projectsProcessed Int  @default(0)  // How many projects we tried to sync
+  projectsSucceeded Int  @default(0)  // How many succeeded
+  projectsFailed    Int  @default(0)  // How many failed
+  issuesSynced      Int  @default(0)  // How many issues we synced
+  
+  // Performance
+  duration    Int                     // How long it took (milliseconds)
+  
+  // Rate limit tracking
+  apiCallsUsed Int     @default(0)    // How many GitHub API calls
+  
+  // Error tracking
+  errors      String[] @default([])   // Array of error messages
+  
+  // Timestamp
+  createdAt   DateTime @default(now())
+  
+  // Index for querying recent logs
+  @@index([type])
+  @@index([createdAt])
+}
