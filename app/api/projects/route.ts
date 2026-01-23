@@ -11,13 +11,17 @@
  * - minStars: Minimum stars (e.g., 1000)
  * - maxStars: Maximum stars
  * - hasGoodFirstIssues: "true" to only show repos with good first issues
- * - sort: "stars" | "updated" | "created" | "name" (default: "stars")
+ * - programSlug: Filter by program participation (e.g., "gsoc", "hacktoberfest")
+ * - healthGrade: Filter by health grade (e.g., "A+", "A", "B")
+ * - topic: Filter by topic (e.g., "react", "machine-learning")
+ * - sort: "stars" | "updated" | "created" | "name" | "health" (default: "stars")
  * - order: "asc" | "desc" (default: "desc")
  * - page: Page number (default: 1)
  * - limit: Results per page (default: 20, max: 100)
  * 
  * Example:
  *   GET /api/projects?language=TypeScript&minStars=1000&hasGoodFirstIssues=true
+ *   GET /api/projects?programSlug=gsoc&language=Python
  */
 
 import { NextResponse } from "next/server";
@@ -33,6 +37,9 @@ export async function GET(request: Request) {
     const minStars = searchParams.get("minStars");
     const maxStars = searchParams.get("maxStars");
     const hasGoodFirstIssues = searchParams.get("hasGoodFirstIssues");
+    const programSlug = searchParams.get("programSlug");
+    const healthGrade = searchParams.get("healthGrade");
+    const topic = searchParams.get("topic");
     const search = searchParams.get("search");
     const sort = searchParams.get("sort") || "stars";
     const order = searchParams.get("order") || "desc";
@@ -48,6 +55,29 @@ export async function GET(request: Request) {
     // Language filter
     if (language) {
       where.language = language;
+    }
+    
+    // Program filter - filter by program participation (GSoC, Hacktoberfest, etc.)
+    if (programSlug) {
+      where.programProjects = {
+        some: {
+          program: {
+            slug: programSlug,
+          },
+        },
+      };
+    }
+    
+    // Health grade filter
+    if (healthGrade) {
+      where.healthGrade = healthGrade;
+    }
+    
+    // Topic filter
+    if (topic) {
+      where.topics = {
+        has: topic,
+      };
     }
     
     // Stars filter
@@ -87,6 +117,12 @@ export async function GET(request: Request) {
       case "name":
         orderBy.name = order as "asc" | "desc";
         break;
+      case "health":
+        orderBy.healthScore = order as "asc" | "desc";
+        break;
+      case "issues":
+        orderBy.goodFirstIssueCount = order as "asc" | "desc";
+        break;
       default:
         orderBy.stars = "desc";
     }
@@ -122,6 +158,20 @@ export async function GET(request: Request) {
           healthGrade: true,
           githubPushedAt: true,
           lastSyncedAt: true,
+          // Include program participation info
+          programProjects: {
+            select: {
+              year: true,
+              program: {
+                select: {
+                  slug: true,
+                  shortName: true,
+                  name: true,
+                  primaryColor: true,
+                },
+              },
+            },
+          },
         },
       }),
       // Get total count for pagination
@@ -155,6 +205,9 @@ export async function GET(request: Request) {
         minStars: minStars ? parseInt(minStars) : null,
         maxStars: maxStars ? parseInt(maxStars) : null,
         hasGoodFirstIssues: hasGoodFirstIssues === "true",
+        programSlug,
+        healthGrade,
+        topic,
         search,
         sort,
         order,

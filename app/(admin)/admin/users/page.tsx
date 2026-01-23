@@ -1,0 +1,234 @@
+/**
+ * Admin Users List Page
+ */
+
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+interface PageProps {
+  searchParams: Promise<{
+    page?: string;
+    search?: string;
+    role?: string;
+  }>;
+}
+
+async function getUsers(params: Awaited<PageProps["searchParams"]>) {
+  const page = parseInt(params.page || "1");
+  const limit = 20;
+  const skip = (page - 1) * limit;
+
+  const where: Record<string, unknown> = {};
+
+  if (params.search) {
+    where.OR = [
+      { name: { contains: params.search, mode: "insensitive" } },
+      { email: { contains: params.search, mode: "insensitive" } },
+      { githubUsername: { contains: params.search, mode: "insensitive" } },
+    ];
+  }
+
+  if (params.role) {
+    where.role = params.role;
+  }
+
+  const [users, totalCount, adminCount] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        role: true,
+        githubUsername: true,
+        githubFollowers: true,
+        totalPRsMerged: true,
+        createdAt: true,
+        lastGithubSync: true,
+        _count: {
+          select: { bookmarks: true },
+        },
+      },
+    }),
+    prisma.user.count({ where }),
+    prisma.user.count({ where: { role: "admin" } }),
+  ]);
+
+  return {
+    users: users.map((u) => ({
+      ...u,
+      bookmarksCount: u._count.bookmarks,
+    })),
+    totalCount,
+    totalPages: Math.ceil(totalCount / limit),
+    currentPage: page,
+    adminCount,
+  };
+}
+
+export default async function AdminUsersPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const data = await getUsers(params);
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Users</h1>
+        <p className="text-slate-500">
+          Manage users and roles ({data.totalCount} total, {data.adminCount} admins)
+        </p>
+      </div>
+
+      {/* Users Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>All Users</CardTitle>
+          <CardDescription>
+            Click on a user to view details and manage their role
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-lg border border-slate-200 overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    User
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Role
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Stats
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Joined
+                  </th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-500">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {data.users.map((user) => (
+                  <tr key={user.id} className="hover:bg-slate-50 transition-colors">
+                    {/* User Info */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name || "User"}
+                            className="h-8 w-8 rounded-full"
+                          />
+                        ) : (
+                          <div className="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center">
+                            <span className="text-xs text-slate-500">
+                              {user.name?.[0] || "?"}
+                            </span>
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-medium text-slate-900">{user.name || "Unknown"}</p>
+                          <p className="text-xs text-slate-500">
+                            {user.githubUsername ? `@${user.githubUsername}` : user.email}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Role */}
+                    <td className="px-4 py-3">
+                      <Badge
+                        variant={user.role === "admin" ? "default" : "secondary"}
+                        className={user.role === "admin" ? "bg-violet-100 text-violet-700 border-violet-200" : ""}
+                      >
+                        {user.role}
+                      </Badge>
+                    </td>
+
+                    {/* Stats */}
+                    <td className="px-4 py-3">
+                      <div className="text-sm text-slate-600">
+                        {user.githubFollowers !== null && (
+                          <span className="mr-3">{user.githubFollowers} followers</span>
+                        )}
+                        {user.totalPRsMerged !== null && (
+                          <span>{user.totalPRsMerged} PRs merged</span>
+                        )}
+                        {user.githubFollowers === null && user.totalPRsMerged === null && (
+                          <span className="text-slate-400">Not synced</span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Joined */}
+                    <td className="px-4 py-3">
+                      <span className="text-sm text-slate-500">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </span>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={`/admin/users/${user.id}`}
+                        className="text-sm text-violet-600 hover:text-violet-700"
+                      >
+                        View Details →
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+
+                {data.users.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      No users found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {data.totalPages > 1 && (
+            <div className="flex items-center justify-between mt-4">
+              <p className="text-sm text-slate-500">
+                Page {data.currentPage} of {data.totalPages}
+              </p>
+              <div className="flex gap-2">
+                {data.currentPage > 1 && (
+                  <Link
+                    href={`/admin/users?page=${data.currentPage - 1}`}
+                    className="px-3 py-1 text-sm border rounded hover:bg-slate-50"
+                  >
+                    Previous
+                  </Link>
+                )}
+                {data.currentPage < data.totalPages && (
+                  <Link
+                    href={`/admin/users?page=${data.currentPage + 1}`}
+                    className="px-3 py-1 text-sm border rounded hover:bg-slate-50"
+                  >
+                    Next
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+

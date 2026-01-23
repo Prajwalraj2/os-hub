@@ -21,12 +21,84 @@ model User {
   emailVerified DateTime?
   image         String?
   
-  // Relations
+  // ═══════════════════════════════════════════════════════════════
+  // ROLE & PERMISSIONS
+  // ═══════════════════════════════════════════════════════════════
+  // "user"  = Regular user (default)
+  // "admin" = Full admin access
+  role          String    @default("user")
+  
+  // ═══════════════════════════════════════════════════════════════
+  // GITHUB PROFILE (Cached from GitHub API)
+  // ═══════════════════════════════════════════════════════════════
+  // These fields are populated when we fetch user's GitHub data
+  // We cache them to avoid calling GitHub API on every page load
+  
+  githubId          Int?      @unique    // GitHub's user ID
+  githubUsername    String?   @unique    // GitHub login (e.g., "Prajwalraj2")
+  githubBio         String?              // User's bio
+  githubLocation    String?              // Location
+  githubCompany     String?              // Company
+  githubWebsite     String?              // Blog/website URL
+  githubTwitter     String?              // Twitter username
+  githubFollowers   Int?                 // Follower count
+  githubFollowing   Int?                 // Following count
+  githubPublicRepos Int?                 // Public repo count
+  githubCreatedAt   DateTime?            // When GitHub account was created
+  
+  // ═══════════════════════════════════════════════════════════════
+  // CONTRIBUTION STATS (Calculated from GitHub data)
+  // ═══════════════════════════════════════════════════════════════
+  // These are aggregated stats we calculate from GitHub API data
+  // Updated periodically (on sync) to show in dashboard
+  
+  totalPRsCreated      Int?              // Total PRs opened
+  totalPRsMerged       Int?              // PRs that got merged
+  totalExternalPRs     Int?              // PRs to other people's repos (true OS contributions!)
+  totalIssuesCreated   Int?              // Issues opened
+  totalCodeReviews     Int?              // PRs reviewed
+  contributionStreak   Int?              // Current consecutive days
+  topLanguages         String[]          // ["TypeScript", "Python", "Go"]
+  topContributedRepos  String[]          // ["vercel/next.js", "facebook/react"]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // SYNC METADATA
+  // ═══════════════════════════════════════════════════════════════
+  lastGithubSync    DateTime?            // When we last fetched their GitHub data
+  
+  // ═══════════════════════════════════════════════════════════════
+  // RELATIONS
+  // ═══════════════════════════════════════════════════════════════
   accounts      Account[]
   sessions      Session[]
+  bookmarks     Bookmark[]               // User's bookmarked projects
   
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+  
+  // Indexes for queries
+  @@index([githubUsername])
+  @@index([role])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOOKMARK - User's saved/bookmarked projects
+// ═══════════════════════════════════════════════════════════════
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  // User can only bookmark a project once
+  @@unique([userId, projectId])
+  @@index([userId])
 }
 
 model Account {
@@ -117,7 +189,9 @@ model Project {
   // ═══════════════════════════════════════════════════════════════
   // RELATIONS
   // ═══════════════════════════════════════════════════════════════
-  issues      Issue[]             // Good first issues for this project
+  issues          Issue[]             // Good first issues for this project
+  bookmarks       Bookmark[]          // Users who bookmarked this project
+  programProjects ProgramProject[]    // Programs this project participates in (GSoC, etc.)
 
   // Indexes for fast queries
   @@index([language])
@@ -222,4 +296,306 @@ model SyncLog {
   // Index for querying recent logs
   @@index([type])
   @@index([createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OPEN SOURCE PROGRAM - GSoC, Hacktoberfest, Outreachy, etc.
+// ═══════════════════════════════════════════════════════════════
+// Stores information about open source programs that help developers
+// contribute to open source projects. Includes mentorship programs,
+// seasonal events, and company-sponsored initiatives.
+
+model Program {
+  id          String   @id @default(cuid())
+  
+  // ═══════════════════════════════════════════════════════════════
+  // BASIC INFORMATION
+  // ═══════════════════════════════════════════════════════════════
+  
+  slug        String   @unique          // URL-friendly identifier: "gsoc", "hacktoberfest"
+  name        String                    // "Google Summer of Code"
+  shortName   String?                   // "GSoC" (for compact displays)
+  tagline     String?                   // "Spend your summer writing code for open source!"
+  description String?  @db.Text         // Full description (markdown supported)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ORGANIZATION / HOST
+  // ═══════════════════════════════════════════════════════════════
+  
+  organizationName    String?           // "Google", "DigitalOcean", "Linux Foundation"
+  organizationLogo    String?           // URL to organization's logo
+  organizationWebsite String?           // "https://google.com"
+  
+  // ═══════════════════════════════════════════════════════════════
+  // PROGRAM VISUALS
+  // ═══════════════════════════════════════════════════════════════
+  
+  logo          String?                 // Program logo URL
+  coverImage    String?                 // Banner image for detail page
+  primaryColor  String?                 // Brand color: "#4285F4" (for theming)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // IMPORTANT LINKS
+  // ═══════════════════════════════════════════════════════════════
+  
+  website         String?               // Official program page
+  applyUrl        String?               // Direct application link
+  docsUrl         String?               // Documentation/guide link
+  projectsListUrl String?               // Where to see participating projects/orgs
+  faqUrl          String?               // FAQ page
+  blogUrl         String?               // Official blog/updates
+  
+  // Social links
+  twitterHandle   String?               // "@gsoc"
+  discordUrl      String?               // Discord invite link
+  slackUrl        String?               // Slack invite link
+  youtubeUrl      String?               // YouTube channel/playlist
+  linkedinUrl     String?               // LinkedIn page
+  
+  // ═══════════════════════════════════════════════════════════════
+  // PROGRAM TYPE & CATEGORY
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Category helps group similar programs
+  // "student"    - GSoC, MLH Fellowship, Outreachy
+  // "seasonal"   - Hacktoberfest, 24 Pull Requests
+  // "company"    - Microsoft FOSS Fund, Rails Girls
+  // "community"  - Season of KDE, Summer of Bitcoin
+  // "mentorship" - LFX Mentorship, Google Season of Docs
+  category    String   @default("community")
+  
+  // Type of program
+  // "mentorship" - Long-term with assigned mentor
+  // "event"      - Short-term event/challenge
+  // "fellowship" - Fellowship/internship style
+  // "grant"      - Funding for projects
+  // "competition" - Competitive hackathon style
+  programType String   @default("mentorship")
+  
+  // Tags for filtering (stored as array)
+  // e.g., ["beginner-friendly", "paid", "remote", "swag", "students-only"]
+  tags        String[] @default([])
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TIMELINE & SCHEDULE
+  // ═══════════════════════════════════════════════════════════════
+  
+  // How often does this program run?
+  // "annual"     - Once a year (GSoC, Hacktoberfest)
+  // "biannual"   - Twice a year (some fellowships)
+  // "quarterly"  - Four times a year
+  // "monthly"    - Every month
+  // "ongoing"    - Always accepting (some mentorship programs)
+  frequency   String   @default("annual")
+  
+  // Typical months when program runs (for annual programs)
+  // e.g., "May - August" for GSoC
+  typicalMonths String?
+  
+  // Current/Next cycle dates (updated each year)
+  applicationOpenDate   DateTime?       // When applications open
+  applicationCloseDate  DateTime?       // Application deadline
+  programStartDate      DateTime?       // When program begins
+  programEndDate        DateTime?       // When program ends
+  announcementDate      DateTime?       // When results are announced
+  
+  // Year for the current cycle
+  currentYear   Int?                    // 2026
+  
+  // Current status
+  // "open"       - Applications currently open
+  // "closed"     - Applications closed, program may be running
+  // "upcoming"   - Not yet open for applications
+  // "completed"  - This year's program is done
+  // "inactive"   - Program no longer runs
+  status      String   @default("upcoming")
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ELIGIBILITY & REQUIREMENTS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Eligibility criteria (array of strings for display)
+  // e.g., ["Must be 18 years or older", "Enrolled in university"]
+  eligibilityCriteria String[] @default([])
+  
+  // Quick eligibility flags
+  isStudentOnly       Boolean  @default(false)  // Only for students?
+  isProfessionalOnly  Boolean  @default(false)  // Only for professionals?
+  requiresUniversity  Boolean  @default(false)  // Must be enrolled?
+  
+  // Age requirements
+  minimumAge    Int?                    // Minimum age (e.g., 18)
+  maximumAge    Int?                    // Maximum age (if any)
+  
+  // Experience level required
+  // "beginner"     - No prior open source experience needed
+  // "intermediate" - Some experience preferred
+  // "advanced"     - Significant experience required
+  // "any"          - Open to all levels
+  experienceLevel String @default("any")
+  
+  // Geographic restrictions (empty = worldwide)
+  // e.g., ["Worldwide"] or ["USA", "Canada", "Europe"]
+  geographicRestrictions String[] @default([])
+  
+  // Additional requirements
+  additionalRequirements String? @db.Text  // Any other requirements (markdown)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // COMPENSATION & BENEFITS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Is this a paid program?
+  isPaid      Boolean  @default(false)
+  
+  // Stipend/compensation details
+  stipendMin      Int?                  // Minimum stipend (e.g., 1500)
+  stipendMax      Int?                  // Maximum stipend (e.g., 6000)
+  stipendCurrency String?               // "USD", "EUR", etc.
+  stipendDetails  String?               // Additional details about payment
+  
+  // Benefits (array of strings)
+  // e.g., ["Mentorship", "Certificate", "Networking", "Job opportunities"]
+  benefits    String[] @default([])
+  
+  // Quick benefit flags
+  providesMentorship  Boolean @default(false)  // Assigned mentor?
+  providesSwag        Boolean @default(false)  // T-shirt, stickers, etc.?
+  providesCertificate Boolean @default(false)  // Certificate of completion?
+  providesJobOpportunities Boolean @default(false) // Job/internship leads?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // PROGRAM STRUCTURE
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Duration
+  durationWeeks   Int?                  // Program duration in weeks (e.g., 12)
+  durationDetails String?               // "10-22 weeks depending on project size"
+  
+  // Time commitment
+  // "full-time"  - 30-40+ hours/week
+  // "part-time"  - 10-20 hours/week
+  // "flexible"   - Varies based on project
+  commitment  String?
+  
+  // Work mode
+  isRemote    Boolean  @default(true)   // Can be done remotely?
+  isHybrid    Boolean  @default(false)  // Mix of remote and in-person?
+  isInPerson  Boolean  @default(false)  // Must be in-person?
+  location    String?                   // If in-person, where?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // FEATURED TECHNOLOGIES
+  // ═══════════════════════════════════════════════════════════════
+  // Languages/technologies commonly used in this program
+  // Helps with filtering and recommendations
+  
+  featuredLanguages     String[] @default([])  // ["Python", "JavaScript", "Rust"]
+  featuredTechnologies  String[] @default([])  // ["Kubernetes", "TensorFlow", "React"]
+  featuredDomains       String[] @default([])  // ["AI/ML", "Web", "Mobile", "DevOps"]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATISTICS & HISTORY
+  // ═══════════════════════════════════════════════════════════════
+  
+  yearStarted           Int?              // When program first started (e.g., 2005)
+  totalParticipantsAllTime Int?           // Total participants since inception
+  participantsLastYear  Int?              // Participants in last cycle
+  organizationsCount    Int?              // Number of participating orgs (for GSoC-like)
+  projectsCount         Int?              // Number of projects funded/completed
+  countriesReached      Int?              // Number of countries with participants
+  
+  // ═══════════════════════════════════════════════════════════════
+  // APPLICATION PROCESS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Application steps/tips
+  applicationProcess String? @db.Text     // How to apply (markdown)
+  applicationTips    String? @db.Text     // Tips for successful application (markdown)
+  
+  // Selection process
+  selectionProcess   String?              // "merit-based", "lottery", "first-come"
+  acceptanceRate     Float?               // Approximate acceptance rate (0.0 - 1.0)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // SUCCESS STORIES & TESTIMONIALS
+  // ═══════════════════════════════════════════════════════════════
+  
+  successStories     String? @db.Text     // Notable alumni/success stories (markdown)
+  testimonials       String? @db.Text     // Quotes from past participants (markdown)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ADMIN & DISPLAY SETTINGS
+  // ═══════════════════════════════════════════════════════════════
+  
+  isActive      Boolean  @default(true)   // Is this program currently running?
+  isFeatured    Boolean  @default(false)  // Feature on homepage?
+  displayOrder  Int      @default(100)    // Sort order (lower = first)
+  
+  // SEO
+  metaTitle       String?                 // Custom SEO title
+  metaDescription String?                 // Custom SEO description
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TIMESTAMPS
+  // ═══════════════════════════════════════════════════════════════
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // ═══════════════════════════════════════════════════════════════
+  // RELATIONS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Many-to-many relationship with Projects
+  // e.g., TensorFlow participates in GSoC
+  programProjects ProgramProject[]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // INDEXES
+  // ═══════════════════════════════════════════════════════════════
+  
+  @@index([category])
+  @@index([status])
+  @@index([isPaid])
+  @@index([experienceLevel])
+  @@index([isFeatured])
+  @@index([displayOrder])
+  @@index([applicationCloseDate])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROGRAM-PROJECT - Links Programs to Participating Projects
+// ═══════════════════════════════════════════════════════════════
+// Many-to-many relationship: A program can have many projects,
+// and a project can participate in many programs.
+// 
+// Example: TensorFlow participates in both GSoC and LFX Mentorship
+
+model ProgramProject {
+  id        String   @id @default(cuid())
+  
+  // Link to Program
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  
+  // Link to Project
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  // Additional context about this participation
+  year            Int?              // Which year? (e.g., 2025, 2026)
+  projectsOffered Int?              // How many project slots?
+  projectUrl      String?           // Link to org's page in the program
+  isVerified      Boolean @default(false)  // Have we verified this participation?
+  notes           String?           // Any additional notes
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // A project can only be linked to a program once per year
+  @@unique([programId, projectId, year])
+  @@index([programId])
+  @@index([projectId])
+  @@index([year])
 }

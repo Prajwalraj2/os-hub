@@ -202,5 +202,95 @@ export async function verifyToken(): Promise<{
   }
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// User-Authenticated Client
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Import prisma for database access
+import { prisma } from "./prisma";
+
+/**
+ * Create an Octokit client authenticated as a specific user
+ * 
+ * ═══════════════════════════════════════════════════════════════════════════
+ * This uses the user's OAuth access_token (stored when they logged in)
+ * to make API calls on their behalf.
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 
+ * WHY DO WE NEED THIS?
+ * - The main `github` client uses our app's token (GITHUB_TOKEN)
+ * - To fetch a USER's data (their PRs, private repos, etc.), we need THEIR token
+ * - When they log in with GitHub OAuth, we store their access_token
+ * - This function creates a client using that stored token
+ * 
+ * Example:
+ *   const userOctokit = await createUserGitHubClient(userId);
+ *   const { data } = await userOctokit.users.getAuthenticated();
+ *   // Returns the logged-in user's profile
+ * 
+ * @param userId - Our database user ID (not GitHub's user ID)
+ * @returns Octokit client authenticated as that user
+ */
+export async function createUserGitHubClient(userId: string) {
+  // Find the user's GitHub account in our database
+  const account = await prisma.account.findFirst({
+    where: {
+      userId: userId,
+      provider: "github",
+    },
+    select: {
+      access_token: true,
+    },
+  });
+
+  // If no account found or no token, throw error
+  if (!account?.access_token) {
+    throw new Error("User has no GitHub access token. Please log in again.");
+  }
+
+  // Create and return Octokit client with user's token
+  return new ThrottledOctokit({
+    auth: account.access_token,
+    
+    // Same throttling config as main client
+    throttle: {
+      onRateLimit: (retryAfter, options, octokit, retryCount) => {
+        console.warn(`⚠️ User rate limit hit. Waiting ${retryAfter}s...`);
+        return retryCount < 2;
+      },
+      onSecondaryRateLimit: (retryAfter, options, octokit, retryCount) => {
+        console.warn(`⚠️ User secondary rate limit hit.`);
+        return retryCount < 1;
+      },
+    },
+  });
+}
+
+/**
+ * Create a GraphQL client authenticated as a specific user
+ * Used for fetching contribution calendars and batch data
+ */
+export async function createUserGraphQLClient(userId: string) {
+  const account = await prisma.account.findFirst({
+    where: {
+      userId: userId,
+      provider: "github",
+    },
+    select: {
+      access_token: true,
+    },
+  });
+
+  if (!account?.access_token) {
+    throw new Error("User has no GitHub access token. Please log in again.");
+  }
+
+  return graphql.defaults({
+    headers: {
+      authorization: `token ${account.access_token}`,
+    },
+  });
+}
+
 
 

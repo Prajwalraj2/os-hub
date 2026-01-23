@@ -37,6 +37,12 @@ export function Header() {
               Explore
             </Link>
             <Link 
+              href="/programs" 
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Programs
+            </Link>
+            <Link 
               href="/trending" 
               className="text-gray-600 hover:text-gray-900 transition-colors"
             >
