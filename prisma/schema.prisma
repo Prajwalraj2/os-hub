@@ -72,6 +72,10 @@ model User {
   accounts      Account[]
   sessions      Session[]
   bookmarks     Bookmark[]               // User's bookmarked projects
+  contributions Contribution[]           // User's GitHub contributions
+  programTracking UserProgramTracking[]  // Programs user is tracking
+  notifications Notification[]           // User's notifications
+  notificationPreference NotificationPreference? // Notification settings
   
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -551,6 +555,9 @@ model Program {
   // e.g., TensorFlow participates in GSoC
   programProjects ProgramProject[]
   
+  // Users tracking this program
+  userTracking    UserProgramTracking[]
+  
   // ═══════════════════════════════════════════════════════════════
   // INDEXES
   // ═══════════════════════════════════════════════════════════════
@@ -598,4 +605,262 @@ model ProgramProject {
   @@index([programId])
   @@index([projectId])
   @@index([year])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONTRIBUTION - User's GitHub contribution history
+// ═══════════════════════════════════════════════════════════════
+// Tracks user's contributions (PRs, issues, reviews) for timeline view.
+// Fetched from GitHub API and cached locally.
+
+model Contribution {
+  id            String   @id @default(cuid())
+  
+  // Link to user
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // CONTRIBUTION DETAILS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Type of contribution
+  // "pr_created"    - Opened a pull request
+  // "pr_merged"     - PR was merged
+  // "issue_opened"  - Opened an issue
+  // "issue_closed"  - Closed an issue (as author)
+  // "review"        - Reviewed a PR
+  // "comment"       - Commented on issue/PR
+  type          String
+  
+  // Content
+  title         String                    // PR/Issue title
+  body          String?   @db.Text        // Description (optional)
+  url           String                    // Link to GitHub
+  
+  // GitHub identifiers
+  githubId      BigInt?   @unique         // GitHub's ID for this item
+  number        Int?                      // PR/Issue number (#1234)
+  
+  // Repository info
+  repoFullName  String                    // "vercel/next.js"
+  repoOwner     String                    // "vercel"
+  repoName      String                    // "next.js"
+  repoAvatarUrl String?                   // Repo owner avatar
+  
+  // Status
+  state         String?                   // "open", "closed", "merged"
+  
+  // Is this an external contribution (to other people's repos)?
+  isExternal    Boolean   @default(false)
+  
+  // Timestamps
+  githubCreatedAt DateTime              // When contribution was made on GitHub
+  createdAt       DateTime @default(now())
+  
+  // Indexes
+  @@index([userId])
+  @@index([type])
+  @@index([repoFullName])
+  @@index([githubCreatedAt])
+  @@index([isExternal])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// USER PROGRAM TRACKING - Track programs user is interested in
+// ═══════════════════════════════════════════════════════════════
+// Allows users to track programs they're interested in, with
+// status updates and reminder settings.
+
+model UserProgramTracking {
+  id            String   @id @default(cuid())
+  
+  // Link to user
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Link to program
+  programId     String
+  program       Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TRACKING STATUS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // User's status with this program
+  // "interested"  - Just tracking, hasn't decided
+  // "preparing"   - Actively preparing application
+  // "applied"     - Application submitted
+  // "accepted"    - Accepted into the program!
+  // "rejected"    - Application rejected
+  // "withdrawn"   - User withdrew application
+  // "completed"   - Completed the program
+  status        String   @default("interested")
+  
+  // User's notes about this program
+  notes         String?  @db.Text
+  
+  // ═══════════════════════════════════════════════════════════════
+  // REMINDER SETTINGS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Days before deadline to remind (e.g., [7, 3, 1] = 7, 3, 1 days before)
+  reminderDays  Int[]    @default([7, 3, 1])
+  
+  // Has reminder been sent for each threshold?
+  // Prevents duplicate reminders
+  remindersSent Int[]    @default([])
+  
+  // Enable/disable reminders for this specific program
+  remindersEnabled Boolean @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // APPLICATION TRACKING
+  // ═══════════════════════════════════════════════════════════════
+  
+  // When user applied (if they did)
+  appliedAt         DateTime?
+  
+  // Link to their proposal/application (if they want to store it)
+  applicationUrl    String?
+  
+  // Result date
+  resultReceivedAt  DateTime?
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // User can only track a program once
+  @@unique([userId, programId])
+  @@index([userId])
+  @@index([programId])
+  @@index([status])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATION - User notifications
+// ═══════════════════════════════════════════════════════════════
+// Stores in-app notifications for users.
+// Examples: new issues in bookmarked projects, deadline reminders, etc.
+
+model Notification {
+  id          String   @id @default(cuid())
+  
+  // Link to user
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // NOTIFICATION CONTENT
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Type of notification
+  // "new_issue"           - New good first issue in bookmarked project
+  // "deadline_reminder"   - Program deadline approaching
+  // "pr_merged"           - User's PR was merged
+  // "contribution_streak" - Streak milestone reached
+  // "program_status"      - Program status changed (applications open, etc.)
+  // "system"              - System announcement
+  // "welcome"             - Welcome message for new users
+  type        String
+  
+  // Content
+  title       String                    // Short title
+  message     String   @db.Text         // Full message (can include markdown)
+  
+  // Optional link
+  url         String?                   // Link to relevant page
+  
+  // Optional metadata (JSON stored as string)
+  // e.g., { "projectId": "...", "issueId": "..." }
+  metadata    String?  @db.Text
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATUS
+  // ═══════════════════════════════════════════════════════════════
+  
+  isRead      Boolean  @default(false)
+  readAt      DateTime?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  
+  // Indexes
+  @@index([userId])
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATION PREFERENCE - User notification settings
+// ═══════════════════════════════════════════════════════════════
+// Stores user's preferences for what notifications they want to receive.
+
+model NotificationPreference {
+  id              String   @id @default(cuid())
+  
+  // Link to user (one-to-one)
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // DELIVERY CHANNELS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // In-app notifications (always on, can't disable)
+  // inAppEnabled Boolean @default(true)
+  
+  // Email notifications
+  emailEnabled    Boolean  @default(true)
+  
+  // Browser push notifications (future feature)
+  pushEnabled     Boolean  @default(false)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // NOTIFICATION TYPES - What to notify about
+  // ═══════════════════════════════════════════════════════════════
+  
+  // New good first issues in bookmarked projects
+  newIssuesInBookmarked Boolean @default(true)
+  
+  // Program deadline reminders
+  programDeadlines      Boolean @default(true)
+  
+  // When user's PR gets merged
+  prMerged              Boolean @default(true)
+  
+  // Contribution streak milestones
+  streakMilestones      Boolean @default(true)
+  
+  // Program status changes (applications open, etc.)
+  programStatusChanges  Boolean @default(true)
+  
+  // Weekly digest email
+  weeklyDigest          Boolean @default(true)
+  
+  // System announcements
+  systemAnnouncements   Boolean @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // FREQUENCY SETTINGS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // How often to send email digests
+  // "daily"   - Once a day
+  // "weekly"  - Once a week (default)
+  // "instant" - As things happen
+  emailFrequency  String  @default("weekly")
+  
+  // Quiet hours (don't send push notifications)
+  // Stored as "HH:MM-HH:MM" in user's timezone
+  quietHours      String?
+  
+  // User's timezone for scheduling
+  timezone        String  @default("UTC")
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

@@ -37,9 +37,13 @@ import {
   Compass,
   GraduationCap,
   ChevronRight,
-  LogOut
+  LogOut,
+  Bug,
+  GitPullRequest,
+  CalendarClock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NotificationBell } from "@/components/shared/notification-bell";
 
 // Dashboard navigation items
 const sidebarLinks = [
@@ -48,6 +52,24 @@ const sidebarLinks = [
     label: "Dashboard", 
     icon: LayoutDashboard,
     description: "Overview & stats"
+  },
+  { 
+    href: "/issues", 
+    label: "Find Issues", 
+    icon: Bug,
+    description: "Good first issues"
+  },
+  { 
+    href: "/contributions", 
+    label: "Contributions", 
+    icon: GitPullRequest,
+    description: "Your activity"
+  },
+  { 
+    href: "/tracking", 
+    label: "Tracking", 
+    icon: CalendarClock,
+    description: "Programs & deadlines"
   },
   { 
     href: "/bookmarks", 
@@ -117,6 +139,7 @@ export default async function ProtectedLayout({
                 {session.user?.email}
               </p>
             </div>
+            <NotificationBell />
           </div>
         </div>
 
