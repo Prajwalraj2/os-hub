@@ -196,6 +196,7 @@ model Project {
   issues          Issue[]             // Good first issues for this project
   bookmarks       Bookmark[]          // Users who bookmarked this project
   programProjects ProgramProject[]    // Programs this project participates in (GSoC, etc.)
+  alternative     Alternative?        // If this project is an open source alternative tool
 
   // Indexes for fast queries
   @@index([language])
@@ -863,4 +864,251 @@ model NotificationPreference {
   // Timestamps
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+// OPEN SOURCE ALTERNATIVES
+// ═══════════════════════════════════════════════════════════════════════════
+// A curated directory of open source alternatives to popular proprietary tools.
+// Organized by: Main Category → Domain → Tool Category (optional) → Alternatives
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN CATEGORY - Top level (Tech, Design, Video, Marketing, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are the ~10 high-level industry/field categories that users see first.
+// Examples: Tech, Design, Video & Audio, Marketing, Productivity, Business
+
+model AlternativeMainCategory {
+  id           String   @id @default(cuid())
+  slug         String   @unique    // "tech", "design", "video-audio"
+  name         String               // "Tech", "Design", "Video & Audio"
+  icon         String?              // Emoji "🖥️" or Lucide icon name "monitor"
+  description  String?              // Brief description of this category
+  displayOrder Int      @default(100)
+  
+  // Relations
+  domains      AlternativeDomain[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DOMAIN CATEGORY - Second level (Web Dev, DevOps, UI/UX, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are role/specialization categories within each main category.
+// Examples under "Tech": Web Development, Mobile Dev, DevOps, AI/ML, Cybersecurity
+
+model AlternativeDomain {
+  id             String   @id @default(cuid())
+  slug           String   @unique    // "web-development", "devops", "ui-ux-design"
+  name           String               // "Web Development", "DevOps", "UI/UX Design"
+  icon           String?              // Emoji "🌐" or Lucide icon name "globe"
+  description    String?              // Brief description of this domain
+  displayOrder   Int      @default(100)
+  
+  // Parent main category
+  mainCategoryId String
+  mainCategory   AlternativeMainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  toolCategories AlternativeToolCategory[]
+  alternatives   Alternative[]
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  @@index([mainCategoryId])
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOOL CATEGORY - Third level, OPTIONAL (IDEs, Terminals, API Tools, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// Optional sub-categorization within a domain. Not all domains need these.
+// Examples under "Web Development": IDEs & Editors, Terminals, API Tools, Databases
+
+model AlternativeToolCategory {
+  id           String   @id @default(cuid())
+  slug         String   @unique    // "ides-editors", "api-tools", "databases"
+  name         String               // "IDEs & Editors", "API Tools", "Databases"
+  icon         String?              // Emoji "💻" or Lucide icon name "code"
+  description  String?              // Brief description
+  displayOrder Int      @default(100)
+  
+  // Parent domain
+  domainId     String
+  domain       AlternativeDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  alternatives Alternative[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([domainId])
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROPRIETARY TOOL - The tools being replaced (Postman, Figma, Slack, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are the popular proprietary/paid tools that users want to replace.
+// Used for the "X → Y" display format (e.g., "Postman → Hoppscotch")
+
+model ProprietaryTool {
+  id          String   @id @default(cuid())
+  slug        String   @unique    // "postman", "figma", "slack"
+  name        String               // "Postman", "Figma", "Slack"
+  company     String?              // "Postman Inc", "Figma Inc", "Salesforce"
+  logo        String?              // URL to logo image
+  website     String?              // Official website URL
+  description String?              // Brief description
+  
+  // Relations - alternatives that replace this tool
+  alternatives AlternativeReplaces[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ALTERNATIVE - The open source tool (Hoppscotch, Penpot, Mattermost, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// The main entity - an open source alternative to proprietary tools.
+// Contains all details about the tool including links, technical info, and metadata.
+
+model Alternative {
+  id          String   @id @default(cuid())
+  slug        String   @unique    // "hoppscotch", "penpot", "mattermost"
+  name        String               // "Hoppscotch", "Penpot", "Mattermost"
+  tagline     String?              // "Open source API development ecosystem"
+  description String?  @db.Text   // Longer description, markdown supported
+  
+  // ═══════════════════════════════════════════════════════════════
+  // VISUALS
+  // ═══════════════════════════════════════════════════════════════
+  logo        String?              // URL to logo image
+  screenshots String[]             // Array of screenshot URLs
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LINKS
+  // ═══════════════════════════════════════════════════════════════
+  website     String?              // Official website
+  githubUrl   String?              // GitHub repository URL
+  docsUrl     String?              // Documentation URL
+  demoUrl     String?              // Live demo or playground URL
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LINK TO PROJECT (if synced from GitHub)
+  // ═══════════════════════════════════════════════════════════════
+  // If this alternative's GitHub repo is in our Project table,
+  // we can show stars, good first issues, health grade, etc.
+  projectId   String?  @unique
+  project     Project? @relation(fields: [projectId], references: [id])
+  
+  // ═══════════════════════════════════════════════════════════════
+  // CATEGORIZATION
+  // ═══════════════════════════════════════════════════════════════
+  // Domain is required, tool category is optional
+  domainId         String
+  domain           AlternativeDomain @relation(fields: [domainId], references: [id])
+  
+  toolCategoryId   String?
+  toolCategory     AlternativeToolCategory? @relation(fields: [toolCategoryId], references: [id])
+  
+  // ═══════════════════════════════════════════════════════════════
+  // WHAT IT REPLACES (many-to-many)
+  // ═══════════════════════════════════════════════════════════════
+  replaces    AlternativeReplaces[]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TECHNICAL DETAILS
+  // ═══════════════════════════════════════════════════════════════
+  license          String?          // "MIT", "Apache-2.0", "AGPL-3.0"
+  languages        String[]         // Programming languages: ["TypeScript", "Go"]
+  platforms        String[]         // ["Web", "Desktop", "Mobile", "Self-hosted", "Cloud"]
+  deploymentOptions String[]        // ["Docker", "Kubernetes", "Binary", "Cloud"]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // USER-FOCUSED METADATA
+  // ═══════════════════════════════════════════════════════════════
+  // "free"       - Completely free and open source
+  // "freemium"   - Free tier with paid features
+  // "open-core"  - Open source core, proprietary additions
+  // "paid-support" - Free software, paid support/hosting
+  pricingModel     String?
+  
+  // "easy"   - Simple setup, good docs
+  // "medium" - Some technical knowledge needed
+  // "hard"   - Complex setup, requires expertise
+  setupDifficulty  String?
+  
+  // "stable"       - Production ready
+  // "beta"         - Feature complete, may have bugs
+  // "alpha"        - Early development
+  // "experimental" - Proof of concept
+  maturityLevel    String?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATS (can be synced from GitHub if projectId exists)
+  // ═══════════════════════════════════════════════════════════════
+  stars            Int?
+  forks            Int?
+  lastUpdated      DateTime?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ADMIN & DISPLAY
+  // ═══════════════════════════════════════════════════════════════
+  isFeatured       Boolean  @default(false)  // Show in featured sections
+  isVerified       Boolean  @default(false)  // Manually verified by admin
+  displayOrder     Int      @default(100)
+  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  
+  @@index([domainId])
+  @@index([toolCategoryId])
+  @@index([isFeatured])
+  @@index([isVerified])
+  @@index([stars])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ALTERNATIVE REPLACES - Many-to-many: Alternative replaces ProprietaryTool
+// ═══════════════════════════════════════════════════════════════════════════
+// Links alternatives to the proprietary tools they replace.
+// One alternative can replace multiple tools (e.g., Mattermost replaces Slack AND Teams)
+// One proprietary tool can have multiple alternatives (e.g., Postman has Hoppscotch, Bruno, etc.)
+
+model AlternativeReplaces {
+  id              String   @id @default(cuid())
+  
+  alternativeId   String
+  alternative     Alternative @relation(fields: [alternativeId], references: [id], onDelete: Cascade)
+  
+  proprietaryId   String
+  proprietary     ProprietaryTool @relation(fields: [proprietaryId], references: [id], onDelete: Cascade)
+  
+  // Optional: How well does it replace? (for future feature)
+  // 0-100 score indicating how complete the replacement is
+  matchScore      Int?
+  
+  // Optional notes about the replacement
+  // e.g., "Missing feature X, but has Y instead"
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  
+  // An alternative can only be linked to a proprietary tool once
+  @@unique([alternativeId, proprietaryId])
+  @@index([alternativeId])
+  @@index([proprietaryId])
 }

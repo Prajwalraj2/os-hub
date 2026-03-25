@@ -43,10 +43,10 @@ export function Header() {
               Programs
             </Link>
             <Link 
-              href="/trending" 
+              href="/alternatives" 
               className="text-gray-600 hover:text-gray-900 transition-colors"
             >
-              Trending
+              Alternatives
             </Link>
           </nav>
 
