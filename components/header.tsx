@@ -48,6 +48,12 @@ export function Header() {
             >
               Alternatives
             </Link>
+            <Link 
+              href="/events" 
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Events
+            </Link>
           </nav>
 
           {/* Auth Section */}

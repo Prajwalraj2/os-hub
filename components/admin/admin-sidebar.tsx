@@ -117,6 +117,46 @@ const alternativesNavItems = [
   },
 ];
 
+// Events sub-navigation
+const eventsNavItems = [
+  {
+    title: "Overview",
+    href: "/admin/events",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+      </svg>
+    ),
+  },
+  {
+    title: "All Events",
+    href: "/admin/events/list",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Add Event",
+    href: "/admin/events/new",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    ),
+  },
+  {
+    title: "Column Settings",
+    href: "/admin/events/settings",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+      </svg>
+    ),
+  },
+];
+
 // Secondary navigation
 const secondaryNavItems = [
   {
@@ -217,6 +257,41 @@ export function AdminSidebar() {
               {item.title}
               {isActive(item.href) && (
                 <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              )}
+            </Link>
+          ))}
+        </div>
+
+        {/* Divider */}
+        <div className="my-4 border-t border-slate-100" />
+
+        {/* Events Navigation */}
+        <div className="space-y-1">
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Events
+          </p>
+          {eventsNavItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                isActive(item.href)
+                  ? "bg-amber-50 text-amber-700"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              )}
+            >
+              <span
+                className={cn(
+                  "transition-colors",
+                  isActive(item.href) ? "text-amber-600" : "text-slate-400"
+                )}
+              >
+                {item.icon}
+              </span>
+              {item.title}
+              {isActive(item.href) && (
+                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber-600" />
               )}
             </Link>
           ))}

@@ -1112,3 +1112,101 @@ model AlternativeReplaces {
   @@index([alternativeId])
   @@index([proprietaryId])
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// OPEN SOURCE EVENTS
+// ═══════════════════════════════════════════════════════════════════════════
+// Events like conferences, summits, hackathons, and workshops happening
+// across the globe in the open source ecosystem.
+
+model Event {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  
+  // ═══════════════════════════════════════════════════════════════
+  // BASIC INFO
+  // ═══════════════════════════════════════════════════════════════
+  name            String               // "KubeCon North America 2024"
+  tagline         String?              // Short catchy description
+  description     String?   @db.Text   // Detailed description, markdown supported
+  logo            String?              // Event logo URL
+  bannerImage     String?              // Banner/hero image URL
+  websiteUrl      String?              // Official event website
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TYPE & CATEGORY
+  // ═══════════════════════════════════════════════════════════════
+  eventType       String?              // "conference", "summit", "hackathon", "workshop"
+  topics          String[]             // ["kubernetes", "cloud-native", "devops"]
+  audienceLevel   String?              // "all", "beginner", "intermediate", "advanced"
+  
+  // ═══════════════════════════════════════════════════════════════
+  // DATE & TIME
+  // ═══════════════════════════════════════════════════════════════
+  startDate       DateTime?
+  endDate         DateTime?
+  timezone        String?              // "America/Los_Angeles", "UTC", etc.
+  
+  // CFP & Registration Deadlines
+  cfpDeadline           DateTime?
+  cfpUrl                String?
+  registrationDeadline  DateTime?
+  earlyBirdDeadline     DateTime?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LOCATION
+  // ═══════════════════════════════════════════════════════════════
+  format          String?              // "in-person", "virtual", "hybrid"
+  venue           String?
+  city            String?
+  country         String?
+  continent       String?              // "North America", "Europe", "Asia", etc.
+  virtualPlatform String?              // "Hopin", "Zoom", "YouTube", etc.
+  
+  // ═══════════════════════════════════════════════════════════════
+  // REGISTRATION & PRICING
+  // ═══════════════════════════════════════════════════════════════
+  registrationUrl String?
+  pricingType     String?              // "free", "paid", "freemium"
+  priceRange      String?              // "$0", "$100-500", "Free for students"
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ORGANIZER
+  // ═══════════════════════════════════════════════════════════════
+  organizerName   String?
+  organizerLogo   String?
+  organizerUrl    String?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATUS & VISIBILITY
+  // ═══════════════════════════════════════════════════════════════
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TIMESTAMPS
+  // ═══════════════════════════════════════════════════════════════
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // ═══════════════════════════════════════════════════════════════
+  // INDEXES
+  // ═══════════════════════════════════════════════════════════════
+  @@index([startDate])
+  @@index([country])
+  @@index([eventType])
+  @@index([isActive, startDate])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SETTINGS (Generic key-value store for app configuration)
+// ═══════════════════════════════════════════════════════════════════════════
+// Used for storing various app settings like event table column configuration.
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique    // "eventTableConfig", "siteSettings", etc.
+  value     Json                // Flexible JSON storage
+  updatedAt DateTime @updatedAt
+}
