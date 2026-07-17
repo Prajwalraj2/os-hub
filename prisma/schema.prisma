@@ -1210,3 +1210,83 @@ model Setting {
   value     Json                // Flexible JSON storage
   updatedAt DateTime @updatedAt
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPANY OS PORTALS
+// ═══════════════════════════════════════════════════════════════════════════
+// Links to open source portals/pages of various tech companies.
+// e.g., Google Open Source, Microsoft Open Source, Meta Open Source
+
+model CompanyPortal {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "Google", "Microsoft", "Meta"
+  logo            String?              // Company logo URL
+  portalUrl       String               // Link to their OS portal
+  notableProjects String?              // "Kubernetes, TensorFlow, Angular"
+  description     String?   @db.Text   // Optional description
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMMUNITIES
+// ═══════════════════════════════════════════════════════════════════════════
+// Online communities, groups, forums, subreddits related to open source.
+// e.g., r/opensource, Dev.to, Hashnode, Discord servers
+
+model Community {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "r/opensource", "Dev.to Community"
+  logo            String?              // Community logo/icon
+  url             String               // Link to community
+  description     String?   @db.Text   // What the community is about
+  platform        String?              // "reddit", "discord", "slack", "forum", "other"
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([platform])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BLOGS & NEWS
+// ═══════════════════════════════════════════════════════════════════════════
+// News sites, blogs, newsletters, podcasts about open source.
+// e.g., Hacker News, The Changelog, TLDR Newsletter
+
+model Blog {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "Hacker News", "The Changelog"
+  logo            String?              // Site logo
+  url             String               // Link to site
+  description     String?   @db.Text   // What the site covers
+  type            String?              // "blog", "news", "newsletter", "podcast"
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([type])
+  @@index([name])
+}

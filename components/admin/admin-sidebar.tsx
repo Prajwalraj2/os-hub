@@ -157,6 +157,37 @@ const eventsNavItems = [
   },
 ];
 
+// Resources sub-navigation (Company Portals, Communities, Blogs)
+const resourcesNavItems = [
+  {
+    title: "Company Portals",
+    href: "/admin/company-portals",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Communities",
+    href: "/admin/communities",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Blogs & News",
+    href: "/admin/blogs",
+    icon: (
+      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
+      </svg>
+    ),
+  },
+];
+
 // Secondary navigation
 const secondaryNavItems = [
   {
@@ -292,6 +323,41 @@ export function AdminSidebar() {
               {item.title}
               {isActive(item.href) && (
                 <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber-600" />
+              )}
+            </Link>
+          ))}
+        </div>
+
+        {/* Divider */}
+        <div className="my-4 border-t border-slate-100" />
+
+        {/* Resources Navigation */}
+        <div className="space-y-1">
+          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Resources
+          </p>
+          {resourcesNavItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
+                isActive(item.href)
+                  ? "bg-pink-50 text-pink-700"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              )}
+            >
+              <span
+                className={cn(
+                  "transition-colors",
+                  isActive(item.href) ? "text-pink-600" : "text-slate-400"
+                )}
+              >
+                {item.icon}
+              </span>
+              {item.title}
+              {isActive(item.href) && (
+                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-pink-600" />
               )}
             </Link>
           ))}

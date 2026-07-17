@@ -54,6 +54,24 @@ export function Header() {
             >
               Events
             </Link>
+            <Link 
+              href="/company-portals" 
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Companies
+            </Link>
+            <Link 
+              href="/communities" 
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Communities
+            </Link>
+            <Link 
+              href="/blogs" 
+              className="text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              Blogs
+            </Link>
           </nav>
 
           {/* Auth Section */}
