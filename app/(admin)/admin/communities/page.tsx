@@ -88,8 +88,8 @@ export default function CommunitiesAdminPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Communities</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Communities</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage online communities, forums, and groups
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function CommunitiesAdminPage() {
         </Select>
       </div>
 
-      <div className="rounded-lg border bg-white">
+      <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -158,7 +158,7 @@ export default function CommunitiesAdminPage() {
               </TableRow>
             ) : communities.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                   No communities found
                 </TableCell>
               </TableRow>
@@ -174,7 +174,7 @@ export default function CommunitiesAdminPage() {
                           className="h-8 w-8 rounded object-contain"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded bg-pink-100 flex items-center justify-center">
+                        <div className="h-8 w-8 rounded bg-pink-500/10 flex items-center justify-center">
                           <span className="text-pink-600 font-semibold text-sm">
                             {community.name.charAt(0)}
                           </span>
@@ -184,7 +184,7 @@ export default function CommunitiesAdminPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+                    <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">
                       {getPlatformLabel(community.platform)}
                     </span>
                   </TableCell>
@@ -202,8 +202,8 @@ export default function CommunitiesAdminPage() {
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
                         community.isActive
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
+                          ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                          : "bg-muted text-foreground"
                       }`}
                     >
                       {community.isActive ? "Active" : "Inactive"}
@@ -221,7 +221,7 @@ export default function CommunitiesAdminPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 dark:text-red-400"
                             disabled={deleting === community.id}
                           >
                             {deleting === community.id ? "..." : "Delete"}
@@ -264,7 +264,7 @@ export default function CommunitiesAdminPage() {
           >
             Previous
           </Button>
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {totalPages}
           </span>
           <Button

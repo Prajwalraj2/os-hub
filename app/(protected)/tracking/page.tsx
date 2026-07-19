@@ -84,37 +84,37 @@ const statusConfig: Record<string, {
     label: "Interested",
     icon: Target,
     color: "text-blue-600",
-    bgColor: "bg-blue-50 border-blue-200",
+    bgColor: "bg-blue-500/10 border-blue-200",
   },
   preparing: {
     label: "Preparing",
     icon: FileText,
     color: "text-amber-600",
-    bgColor: "bg-amber-50 border-amber-200",
+    bgColor: "bg-amber-500/10 border-amber-200",
   },
   applied: {
     label: "Applied",
     icon: Send,
     color: "text-purple-600",
-    bgColor: "bg-purple-50 border-purple-200",
+    bgColor: "bg-purple-500/10 border-purple-200",
   },
   accepted: {
     label: "Accepted",
     icon: CheckCircle2,
     color: "text-emerald-600",
-    bgColor: "bg-emerald-50 border-emerald-200",
+    bgColor: "bg-emerald-500/10 border-emerald-200",
   },
   rejected: {
     label: "Rejected",
     icon: XCircle,
     color: "text-red-600",
-    bgColor: "bg-red-50 border-red-200",
+    bgColor: "bg-red-500/10 border-red-200",
   },
   withdrawn: {
     label: "Withdrawn",
     icon: XCircle,
-    color: "text-gray-600",
-    bgColor: "bg-gray-50 border-gray-200",
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/50 border",
   },
 };
 
@@ -132,14 +132,14 @@ function getDeadlineStatus(days: number | null): {
   color: string; 
   urgent: boolean 
 } {
-  if (days === null) return { text: "No deadline", color: "text-gray-500", urgent: false };
-  if (days < 0) return { text: "Closed", color: "text-gray-500", urgent: false };
+  if (days === null) return { text: "No deadline", color: "text-muted-foreground", urgent: false };
+  if (days < 0) return { text: "Closed", color: "text-muted-foreground", urgent: false };
   if (days === 0) return { text: "Today!", color: "text-red-600", urgent: true };
   if (days === 1) return { text: "Tomorrow", color: "text-red-600", urgent: true };
   if (days <= 3) return { text: `${days} days left`, color: "text-red-600", urgent: true };
   if (days <= 7) return { text: `${days} days left`, color: "text-amber-600", urgent: false };
   if (days <= 30) return { text: `${days} days left`, color: "text-blue-600", urgent: false };
-  return { text: `${days} days left`, color: "text-gray-500", urgent: false };
+  return { text: `${days} days left`, color: "text-muted-foreground", urgent: false };
 }
 
 export default function TrackingPage() {
@@ -248,10 +248,10 @@ export default function TrackingPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Program Tracking
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Manage your program applications and deadlines
           </p>
         </div>
@@ -265,7 +265,7 @@ export default function TrackingPage() {
       </div>
 
       {/* Status Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-card rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant={statusFilter === null ? "default" : "outline"}
@@ -294,7 +294,7 @@ export default function TrackingPage() {
 
       {/* Urgent Deadlines Banner */}
       {urgentPrograms.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+        <div className="bg-red-500/10 border border-red-200 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle className="h-5 w-5 text-red-600" />
             <h2 className="font-semibold text-red-900">
@@ -305,7 +305,7 @@ export default function TrackingPage() {
             {urgentPrograms.map((tracking) => (
               <div
                 key={tracking.id}
-                className="bg-white rounded-lg border border-red-200 p-3 flex items-center justify-between"
+                className="bg-card rounded-lg border border-red-200 p-3 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
                   {tracking.program.logo ? (
@@ -325,7 +325,7 @@ export default function TrackingPage() {
                     </div>
                   )}
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-foreground">
                       {tracking.program.shortName || tracking.program.name}
                     </p>
                     <p className="text-sm text-red-600 font-medium">
@@ -355,7 +355,7 @@ export default function TrackingPage() {
       {loading ? (
         <div className="space-y-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-200 p-4 animate-pulse">
+            <div key={i} className="bg-card rounded-xl border p-4 animate-pulse">
               <div className="flex items-center gap-4">
                 <div className="h-12 w-12 bg-gray-200 rounded" />
                 <div className="flex-1">
@@ -367,12 +367,12 @@ export default function TrackingPage() {
           ))}
         </div>
       ) : trackedPrograms.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <CalendarClock className="h-8 w-8 text-gray-400" />
+        <div className="bg-card rounded-xl border p-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <CalendarClock className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-1">No programs tracked</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <h3 className="font-semibold text-foreground mb-1">No programs tracked</h3>
+          <p className="text-sm text-muted-foreground mb-4">
             Start tracking programs to manage deadlines and applications
           </p>
           <Button asChild>
@@ -389,7 +389,7 @@ export default function TrackingPage() {
             return (
               <div
                 key={tracking.id}
-                className="bg-white rounded-xl border border-gray-200 p-4 hover:border-gray-300 transition-all"
+                className="bg-card rounded-xl border p-4 hover:border transition-all"
               >
                 <div className="flex items-start gap-4">
                   {/* Program Logo */}
@@ -414,7 +414,7 @@ export default function TrackingPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="font-semibold text-foreground">
                           {tracking.program.name}
                         </h3>
                         <div className="flex items-center gap-2 mt-1">
@@ -424,7 +424,7 @@ export default function TrackingPage() {
                             </Badge>
                           )}
                           {tracking.program.isPaid && (
-                            <Badge variant="secondary" className="text-xs bg-emerald-50 text-emerald-700">
+                            <Badge variant="secondary" className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                               Paid
                             </Badge>
                           )}
@@ -443,7 +443,7 @@ export default function TrackingPage() {
                           disabled={updatingId === tracking.programId}
                           className={cn(
                             "h-8 w-8 p-0",
-                            tracking.remindersEnabled ? "text-blue-600" : "text-gray-400"
+                            tracking.remindersEnabled ? "text-blue-600" : "text-muted-foreground"
                           )}
                         >
                           {tracking.remindersEnabled ? (
@@ -457,7 +457,7 @@ export default function TrackingPage() {
                           size="sm"
                           onClick={() => removeTracking(tracking.programId)}
                           disabled={updatingId === tracking.programId}
-                          className="h-8 w-8 p-0 text-gray-400 hover:text-red-600"
+                          className="h-8 w-8 p-0 text-muted-foreground hover:text-red-600"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -489,14 +489,14 @@ export default function TrackingPage() {
                         
                         {/* Status Dropdown */}
                         {editingId === tracking.id && (
-                          <div className="absolute top-full left-0 mt-1 bg-white rounded-lg border border-gray-200 shadow-lg z-10 py-1 min-w-[160px]">
+                          <div className="absolute top-full left-0 mt-1 bg-card rounded-lg border shadow-lg z-10 py-1 min-w-[160px]">
                             {Object.entries(statusConfig).map(([status, cfg]) => (
                               <button
                                 key={status}
                                 onClick={() => updateStatus(tracking.programId, status)}
                                 className={cn(
-                                  "w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors",
-                                  tracking.status === status && "bg-gray-50"
+                                  "w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted/50 transition-colors",
+                                  tracking.status === status && "bg-muted/50"
                                 )}
                               >
                                 <cfg.icon className={cn("h-4 w-4", cfg.color)} />
@@ -514,7 +514,7 @@ export default function TrackingPage() {
                           {deadlineStatus.text}
                         </span>
                         {tracking.program.applicationCloseDate && (
-                          <span className="text-gray-400">
+                          <span className="text-muted-foreground">
                             · {formatDate(tracking.program.applicationCloseDate)}
                           </span>
                         )}
@@ -523,7 +523,7 @@ export default function TrackingPage() {
                     
                     {/* Notes */}
                     {tracking.notes && (
-                      <p className="text-sm text-gray-600 mt-2 italic">
+                      <p className="text-sm text-muted-foreground mt-2 italic">
                         &quot;{tracking.notes}&quot;
                       </p>
                     )}

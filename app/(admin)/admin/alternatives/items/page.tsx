@@ -45,19 +45,19 @@ export default async function AdminAlternativesPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <span className="text-slate-900">All Alternatives</span>
+        <span className="text-foreground">All Alternatives</span>
       </nav>
 
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Alternatives</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Alternatives</h1>
+          <p className="text-muted-foreground">
             Open source alternatives to proprietary tools ({alternatives.length} total)
           </p>
         </div>
@@ -88,10 +88,10 @@ export default async function AdminAlternativesPage() {
                       <img
                         src={alt.logo}
                         alt={alt.name}
-                        className="h-12 w-12 rounded-lg object-contain bg-slate-100 p-1"
+                        className="h-12 w-12 rounded-lg object-contain bg-muted p-1"
                       />
                     ) : (
-                      <div className="h-12 w-12 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-lg">
+                      <div className="h-12 w-12 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 font-bold text-lg">
                         {alt.name[0]}
                       </div>
                     )}
@@ -99,30 +99,30 @@ export default async function AdminAlternativesPage() {
                       <div className="flex items-center gap-2">
                         <CardTitle className="text-base truncate">{alt.name}</CardTitle>
                         {alt.isFeatured && (
-                          <Badge className="bg-amber-100 text-amber-700 border-amber-200 text-xs">
+                          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 text-xs">
                             Featured
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 truncate">/{alt.slug}</p>
+                      <p className="text-xs text-muted-foreground truncate">/{alt.slug}</p>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent>
                   {alt.tagline && (
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-3">
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                       {alt.tagline}
                     </p>
                   )}
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{categoryIcon}</span>
                       <span className="truncate">{categoryPath}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 text-sm">
                         {alt.stars !== null && (
-                          <span className="text-slate-500">⭐ {alt.stars.toLocaleString()}</span>
+                          <span className="text-muted-foreground">⭐ {alt.stars.toLocaleString()}</span>
                         )}
                         {alt.license && (
                           <Badge variant="outline" className="text-xs">
@@ -144,8 +144,8 @@ export default async function AdminAlternativesPage() {
         })}
 
         {alternatives.length === 0 && (
-          <div className="col-span-full rounded-lg border border-dashed border-slate-300 p-8 text-center">
-            <p className="text-slate-500">No alternatives yet</p>
+          <div className="col-span-full rounded-lg border border-dashed border p-8 text-center">
+            <p className="text-muted-foreground">No alternatives yet</p>
             <Link href="/admin/alternatives/items/new">
               <Button variant="outline" className="mt-4">
                 Add your first alternative

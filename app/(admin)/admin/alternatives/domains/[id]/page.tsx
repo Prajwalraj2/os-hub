@@ -58,26 +58,26 @@ export default async function EditDomainPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <Link href="/admin/alternatives/domains" className="hover:text-slate-700">
+        <Link href="/admin/alternatives/domains" className="hover:text-foreground">
           Domains
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{domain.name}</span>
+        <span className="text-foreground">{domain.name}</span>
       </nav>
 
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center text-3xl">
+          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center text-3xl">
             {domain.icon || "📂"}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{domain.name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{domain.name}</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline">/{domain.slug}</Badge>
               <Badge variant="secondary">
@@ -98,17 +98,17 @@ export default async function EditDomainPage({ params }: PageProps) {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Tool Categories</p>
-          <p className="text-2xl font-bold text-slate-900">{domain._count.toolCategories}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Tool Categories</p>
+          <p className="text-2xl font-bold text-foreground">{domain._count.toolCategories}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Alternatives</p>
-          <p className="text-2xl font-bold text-slate-900">{domain._count.alternatives}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Alternatives</p>
+          <p className="text-2xl font-bold text-foreground">{domain._count.alternatives}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Display Order</p>
-          <p className="text-2xl font-bold text-slate-900">{domain.displayOrder}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Display Order</p>
+          <p className="text-2xl font-bold text-foreground">{domain.displayOrder}</p>
         </div>
       </div>
 
@@ -144,26 +144,26 @@ export default async function EditDomainPage({ params }: PageProps) {
                   <Link
                     key={tc.id}
                     href={`/admin/alternatives/tool-categories/${tc.id}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{tc.icon || "🔧"}</span>
                       <div>
-                        <p className="font-medium text-slate-900">{tc.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-medium text-foreground">{tc.name}</p>
+                        <p className="text-xs text-muted-foreground">
                           {tc._count.alternatives} alternatives
                         </p>
                       </div>
                     </div>
-                    <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-                <p className="text-sm text-slate-500">No tool categories yet</p>
+              <div className="rounded-lg border border-dashed border p-6 text-center">
+                <p className="text-sm text-muted-foreground">No tool categories yet</p>
                 <Link
                   href={`/admin/alternatives/tool-categories/new?domainId=${domain.id}`}
                   className="text-sm text-emerald-600 hover:underline"

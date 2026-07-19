@@ -198,6 +198,10 @@ model Project {
   programProjects ProgramProject[]    // Programs this project participates in (GSoC, etc.)
   alternative     Alternative?        // If this project is an open source alternative tool
 
+  // Field / tool-group this project belongs to (admin-curated, one per project)
+  categoryId      String?
+  category        Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
   // Indexes for fast queries
   @@index([language])
   @@index([stars])
@@ -205,6 +209,51 @@ model Project {
   @@index([hasGoodFirstIssues])
   @@index([syncTier])
   @@index([lastSyncedAt])
+  @@index([categoryId])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CATEGORY - Self-referential "Field" tree for Projects
+// ═══════════════════════════════════════════════════════════════
+// Models field-based discovery at ARBITRARY depth:
+//   Super-category (root, parentId = null)   e.g. "Tech"
+//     └─ Field                                e.g. "Web Development"
+//         └─ Tool group                       e.g. "API Tools"
+//             └─ ...nested to any depth
+// A field with no sub-groups is simply a leaf (no children).
+// Projects are tagged manually by admins — one Category per Project.
+//
+// `ancestorIds` is a MATERIALIZED PATH: [self, parent, ..., root].
+// It lets us fetch a whole subtree with one plain query instead of a
+// recursive walk: "all projects under Web Dev" = the Categories whose
+// ancestorIds contains the Web Dev id, then those Categories' projects.
+// (The Category table is small, so this stays cheap without a GIN index.)
+
+model Category {
+  id           String     @id @default(cuid())
+  slug         String     @unique   // "tech", "web-development", "api-tools"
+  name         String               // "Tech", "Web Development", "API Tools"
+  icon         String?              // Emoji "🌐" or Lucide icon name "globe" (optional)
+  description  String?              // Brief description of this field / group
+
+  // Self-referential tree
+  parentId     String?              // null = super-category (root node)
+  parent       Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[] @relation("CategoryTree")
+
+  // Materialized path: [self, ...all ancestors] — powers subtree queries
+  ancestorIds  String[]
+
+  displayOrder Int        @default(100)
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Projects tagged into this category (one-to-many; single category per project)
+  projects     Project[]
+
+  @@index([parentId])
+  @@index([displayOrder])
 }
 
 // ═══════════════════════════════════════════════════════════════

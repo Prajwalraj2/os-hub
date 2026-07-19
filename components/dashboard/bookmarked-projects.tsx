@@ -51,8 +51,8 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
-            <Bookmark className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-8 text-muted-foreground">
+            <Bookmark className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
             <p className="font-medium">No bookmarks yet</p>
             <p className="text-sm mt-1">Save projects you&apos;re interested in</p>
             <Button variant="outline" size="sm" className="mt-4" asChild>
@@ -76,7 +76,7 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
             </Badge>
           </CardTitle>
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/bookmarks" className="text-purple-600 hover:text-purple-700">
+            <Link href="/bookmarks" className="text-purple-600 hover:text-purple-700 dark:text-purple-400">
               View all
             </Link>
           </Button>
@@ -90,7 +90,7 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors group">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors group">
               {/* Project Avatar */}
               <div className="h-10 w-10 rounded-lg overflow-hidden bg-gray-200 shrink-0">
                 {bookmark.project.avatarUrl ? (
@@ -102,7 +102,7 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="h-full w-full flex items-center justify-center text-gray-500 font-bold">
+                  <div className="h-full w-full flex items-center justify-center text-muted-foreground font-bold">
                     {bookmark.project.name[0].toUpperCase()}
                   </div>
                 )}
@@ -110,10 +110,10 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
               
               {/* Project Info */}
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 truncate">
+                <p className="font-medium text-foreground truncate">
                   {bookmark.project.fullName}
                 </p>
-                <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
                   <span className="flex items-center gap-1">
                     <Star className="h-3 w-3" />
                     {formatNumber(bookmark.project.stars)}
@@ -125,14 +125,14 @@ export function BookmarkedProjects({ bookmarks }: BookmarkedProjectsProps) {
                     </span>
                   )}
                   {bookmark.project.goodFirstIssueCount > 0 && (
-                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
+                    <Badge variant="secondary" className="text-xs bg-green-500/10 text-green-700 dark:text-green-400">
                       {bookmark.project.goodFirstIssueCount} issues
                     </Badge>
                   )}
                 </div>
               </div>
               
-              <ExternalLink className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+              <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
             </div>
           </Link>
         ))}

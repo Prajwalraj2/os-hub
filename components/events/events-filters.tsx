@@ -53,7 +53,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
       {/* Search */}
       <div className="relative">
         <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
+          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -79,7 +79,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
           value={filters.eventType || "all"}
           onValueChange={(value) => onChange({ eventType: value === "all" ? "" : value })}
         >
-          <SelectTrigger className="w-[140px] bg-white">
+          <SelectTrigger className="w-[140px]">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
@@ -96,7 +96,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
           value={filters.format || "all"}
           onValueChange={(value) => onChange({ format: value === "all" ? "" : value })}
         >
-          <SelectTrigger className="w-[140px] bg-white">
+          <SelectTrigger className="w-[140px]">
             <SelectValue placeholder="Format" />
           </SelectTrigger>
           <SelectContent>
@@ -113,7 +113,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
           value={filters.continent || "all"}
           onValueChange={(value) => onChange({ continent: value === "all" ? "" : value })}
         >
-          <SelectTrigger className="w-[160px] bg-white">
+          <SelectTrigger className="w-[160px]">
             <SelectValue placeholder="Continent" />
           </SelectTrigger>
           <SelectContent>
@@ -130,7 +130,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
           value={filters.status || "all"}
           onValueChange={(value) => onChange({ status: value })}
         >
-          <SelectTrigger className="w-[140px] bg-white">
+          <SelectTrigger className="w-[140px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -145,7 +145,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
           value={filters.pricingType || "all"}
           onValueChange={(value) => onChange({ pricingType: value === "all" ? "" : value })}
         >
-          <SelectTrigger className="w-[130px] bg-white">
+          <SelectTrigger className="w-[130px]">
             <SelectValue placeholder="Pricing" />
           </SelectTrigger>
           <SelectContent>
@@ -159,7 +159,7 @@ export function EventsFilters({ filters, onChange, onClear }: EventsFiltersProps
         </Select>
 
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={onClear} className="text-gray-500">
+          <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground">
             Clear filters
           </Button>
         )}

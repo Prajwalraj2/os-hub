@@ -50,12 +50,12 @@ export default async function EditProgramPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/programs" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/programs" className="hover:text-foreground">
           Programs
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{program.name}</span>
+        <span className="text-foreground">{program.name}</span>
       </nav>
 
       {/* Header */}
@@ -68,11 +68,11 @@ export default async function EditProgramPage({ params }: PageProps) {
             {program.shortName?.[0] || program.name[0]}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{program.name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{program.name}</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline">{program.category}</Badge>
               {program.isFeatured && (
-                <Badge className="bg-amber-100 text-amber-700 border-amber-200">
+                <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200">
                   Featured
                 </Badge>
               )}
@@ -92,17 +92,17 @@ export default async function EditProgramPage({ params }: PageProps) {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Linked Projects</p>
-          <p className="text-2xl font-bold text-slate-900">{program._count.programProjects}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Linked Projects</p>
+          <p className="text-2xl font-bold text-foreground">{program._count.programProjects}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Status</p>
-          <p className="text-2xl font-bold text-slate-900">{program.status}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Status</p>
+          <p className="text-2xl font-bold text-foreground">{program.status}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Current Year</p>
-          <p className="text-2xl font-bold text-slate-900">{program.currentYear || "N/A"}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Current Year</p>
+          <p className="text-2xl font-bold text-foreground">{program.currentYear || "N/A"}</p>
         </div>
       </div>
 
@@ -135,11 +135,11 @@ export default async function EditProgramPage({ params }: PageProps) {
                   <Link
                     key={link.id}
                     href={`/admin/projects/${link.project.id}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{link.project.fullName}</p>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <p className="font-medium text-foreground">{link.project.fullName}</p>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>⭐ {link.project.stars.toLocaleString()}</span>
                         {link.project.language && (
                           <span>• {link.project.language}</span>
@@ -149,20 +149,20 @@ export default async function EditProgramPage({ params }: PageProps) {
                         )}
                       </div>
                     </div>
-                    <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </Link>
                 ))}
                 {program._count.programProjects > 10 && (
-                  <p className="text-sm text-slate-500 text-center pt-2">
+                  <p className="text-sm text-muted-foreground text-center pt-2">
                     And {program._count.programProjects - 10} more...
                   </p>
                 )}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-                <p className="text-sm text-slate-500">No projects linked yet</p>
+              <div className="rounded-lg border border-dashed border p-6 text-center">
+                <p className="text-sm text-muted-foreground">No projects linked yet</p>
                 <Link href="/admin/projects" className="text-sm text-violet-600 hover:underline">
                   Go to projects to link them
                 </Link>

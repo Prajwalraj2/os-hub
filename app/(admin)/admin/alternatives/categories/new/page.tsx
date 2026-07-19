@@ -10,22 +10,22 @@ export default function NewCategoryPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <Link href="/admin/alternatives/categories" className="hover:text-slate-700">
+        <Link href="/admin/alternatives/categories" className="hover:text-foreground">
           Categories
         </Link>
         <span>/</span>
-        <span className="text-slate-900">New</span>
+        <span className="text-foreground">New</span>
       </nav>
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Create Category</h1>
-        <p className="text-slate-500">Add a new main category for organizing alternatives</p>
+        <h1 className="text-2xl font-bold text-foreground">Create Category</h1>
+        <p className="text-muted-foreground">Add a new main category for organizing alternatives</p>
       </div>
 
       {/* Form */}

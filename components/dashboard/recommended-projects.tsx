@@ -40,12 +40,12 @@ function formatNumber(num: number): string {
 }
 
 const healthColors: Record<string, string> = {
-  "A+": "bg-green-100 text-green-700",
-  "A": "bg-green-100 text-green-700",
-  "B": "bg-blue-100 text-blue-700",
-  "C": "bg-yellow-100 text-yellow-700",
-  "D": "bg-orange-100 text-orange-700",
-  "F": "bg-red-100 text-red-700",
+  "A+": "bg-green-500/10 text-green-700 dark:text-green-400",
+  "A": "bg-green-500/10 text-green-700 dark:text-green-400",
+  "B": "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+  "C": "bg-yellow-500/10 text-yellow-700",
+  "D": "bg-orange-500/10 text-orange-700 dark:text-orange-400",
+  "F": "bg-red-500/10 text-red-700 dark:text-red-400",
 };
 
 export function RecommendedProjects({ projects, topLanguages }: RecommendedProjectsProps) {
@@ -86,8 +86,8 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
-            <Target className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-8 text-muted-foreground">
+            <Target className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
             <p className="font-medium">No recommendations yet</p>
             <p className="text-sm mt-1">We&apos;ll show projects matching your skills</p>
             <Button variant="outline" size="sm" className="mt-4" asChild>
@@ -109,13 +109,13 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
               Recommended For You
             </CardTitle>
             {topLanguages.length > 0 && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Based on: {topLanguages.slice(0, 3).join(", ")}
               </p>
             )}
           </div>
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/explore" className="text-blue-600 hover:text-blue-700">
+            <Link href="/explore" className="text-blue-600 hover:text-blue-700 dark:text-blue-400">
               View all
             </Link>
           </Button>
@@ -131,7 +131,7 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
               rel="noopener noreferrer"
               className="block"
             >
-              <div className="p-4 rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all group h-full">
+              <div className="p-4 rounded-lg border hover:border-blue-300 hover:shadow-md transition-all group h-full">
                 <div className="flex items-start gap-3">
                   {/* Project Avatar */}
                   <div className="h-10 w-10 rounded-lg overflow-hidden bg-gray-200 shrink-0">
@@ -144,7 +144,7 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center text-gray-500 font-bold">
+                      <div className="h-full w-full flex items-center justify-center text-muted-foreground font-bold">
                         {project.name[0].toUpperCase()}
                       </div>
                     )}
@@ -152,10 +152,10 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
                   
                   {/* Project Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900 truncate text-sm">
+                    <p className="font-medium text-foreground truncate text-sm">
                       {project.fullName}
                     </p>
-                    <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                       <span className="flex items-center gap-1">
                         <Star className="h-3 w-3" />
                         {formatNumber(project.stars)}
@@ -170,7 +170,7 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`h-8 w-8 p-0 shrink-0 ${bookmarked.has(project.id) ? "text-purple-600" : "text-gray-400 opacity-0 group-hover:opacity-100"}`}
+                    className={`h-8 w-8 p-0 shrink-0 ${bookmarked.has(project.id) ? "text-purple-600" : "text-muted-foreground opacity-0 group-hover:opacity-100"}`}
                     onClick={(e) => handleBookmark(e, project.id)}
                     disabled={bookmarking === project.id || bookmarked.has(project.id)}
                   >
@@ -180,7 +180,7 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
                 
                 {/* Description */}
                 {project.description && (
-                  <p className="text-xs text-gray-600 mt-2 line-clamp-2">
+                  <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
                     {project.description}
                   </p>
                 )}
@@ -188,12 +188,12 @@ export function RecommendedProjects({ projects, topLanguages }: RecommendedProje
                 {/* Footer */}
                 <div className="flex items-center gap-2 mt-3">
                   {project.goodFirstIssueCount > 0 && (
-                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
+                    <Badge variant="secondary" className="text-xs bg-green-500/10 text-green-700 dark:text-green-400">
                       {project.goodFirstIssueCount} good first issues
                     </Badge>
                   )}
                   {project.healthGrade && (
-                    <Badge className={`text-xs ${healthColors[project.healthGrade] || "bg-gray-100 text-gray-700"}`}>
+                    <Badge className={`text-xs ${healthColors[project.healthGrade] || "bg-muted text-foreground"}`}>
                       {project.healthGrade}
                     </Badge>
                   )}

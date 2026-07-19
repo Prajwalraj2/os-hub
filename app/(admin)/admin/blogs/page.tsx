@@ -88,8 +88,8 @@ export default function BlogsAdminPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Blogs & News</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Blogs & News</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Manage blogs, news sites, and articles
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function BlogsAdminPage() {
         </Select>
       </div>
 
-      <div className="rounded-lg border bg-white">
+      <div className="rounded-lg border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -158,7 +158,7 @@ export default function BlogsAdminPage() {
               </TableRow>
             ) : blogs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                   No blogs found
                 </TableCell>
               </TableRow>
@@ -174,7 +174,7 @@ export default function BlogsAdminPage() {
                           className="h-8 w-8 rounded object-contain"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded bg-pink-100 flex items-center justify-center">
+                        <div className="h-8 w-8 rounded bg-pink-500/10 flex items-center justify-center">
                           <span className="text-pink-600 font-semibold text-sm">
                             {blog.name.charAt(0)}
                           </span>
@@ -184,7 +184,7 @@ export default function BlogsAdminPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">
+                    <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">
                       {getBlogTypeLabel(blog.type)}
                     </span>
                   </TableCell>
@@ -202,8 +202,8 @@ export default function BlogsAdminPage() {
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
                         blog.isActive
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
+                          ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                          : "bg-muted text-foreground"
                       }`}
                     >
                       {blog.isActive ? "Active" : "Inactive"}
@@ -221,7 +221,7 @@ export default function BlogsAdminPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 dark:text-red-400"
                             disabled={deleting === blog.id}
                           >
                             {deleting === blog.id ? "..." : "Delete"}
@@ -264,7 +264,7 @@ export default function BlogsAdminPage() {
           >
             Previous
           </Button>
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {totalPages}
           </span>
           <Button

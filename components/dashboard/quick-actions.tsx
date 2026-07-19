@@ -52,7 +52,7 @@ export function QuickActions({ onSyncProfile }: QuickActionsProps) {
       icon: Search,
       href: "/explore?hasGoodFirstIssues=true",
       color: "text-blue-600",
-      bgColor: "hover:bg-blue-50",
+      bgColor: "hover:bg-blue-500/10",
     },
     {
       label: "Explore Projects",
@@ -60,7 +60,7 @@ export function QuickActions({ onSyncProfile }: QuickActionsProps) {
       icon: Compass,
       href: "/explore",
       color: "text-green-600",
-      bgColor: "hover:bg-green-50",
+      bgColor: "hover:bg-green-500/10",
     },
     {
       label: "My Bookmarks",
@@ -68,7 +68,7 @@ export function QuickActions({ onSyncProfile }: QuickActionsProps) {
       icon: Bookmark,
       href: "/bookmarks",
       color: "text-purple-600",
-      bgColor: "hover:bg-purple-50",
+      bgColor: "hover:bg-purple-500/10",
     },
     {
       label: "Programs",
@@ -76,7 +76,7 @@ export function QuickActions({ onSyncProfile }: QuickActionsProps) {
       icon: GraduationCap,
       href: "/programs",
       color: "text-orange-600",
-      bgColor: "hover:bg-orange-50",
+      bgColor: "hover:bg-orange-500/10",
     },
   ];
 
@@ -96,8 +96,8 @@ export function QuickActions({ onSyncProfile }: QuickActionsProps) {
                 <action.icon className="h-5 w-5" />
               </div>
               <div className="flex-1">
-                <p className="font-medium text-gray-900 text-sm">{action.label}</p>
-                <p className="text-xs text-gray-500">{action.description}</p>
+                <p className="font-medium text-foreground text-sm">{action.label}</p>
+                <p className="text-xs text-muted-foreground">{action.description}</p>
               </div>
             </div>
           </Link>

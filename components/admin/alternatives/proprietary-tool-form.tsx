@@ -117,7 +117,7 @@ export function ProprietaryToolForm({ tool, mode }: ProprietaryToolFormProps) {
           placeholder="e.g., postman"
           required
         />
-        <p className="text-xs text-slate-500">URL-friendly identifier</p>
+        <p className="text-xs text-muted-foreground">URL-friendly identifier</p>
       </div>
 
       {/* Company */}
@@ -158,7 +158,7 @@ export function ProprietaryToolForm({ tool, mode }: ProprietaryToolFormProps) {
             <img
               src={formData.logo}
               alt="Logo preview"
-              className="h-12 w-12 rounded-lg object-contain bg-slate-100 p-1"
+              className="h-12 w-12 rounded-lg object-contain bg-muted p-1"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}
@@ -181,15 +181,15 @@ export function ProprietaryToolForm({ tool, mode }: ProprietaryToolFormProps) {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Changes saved!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Changes saved!</p>
         </div>
       )}
 

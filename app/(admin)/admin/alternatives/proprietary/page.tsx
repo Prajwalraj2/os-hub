@@ -27,19 +27,19 @@ export default async function AdminProprietaryToolsPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <span className="text-slate-900">Proprietary Tools</span>
+        <span className="text-foreground">Proprietary Tools</span>
       </nav>
 
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Proprietary Tools</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Proprietary Tools</h1>
+          <p className="text-muted-foreground">
             Commercial tools that have open source alternatives ({tools.length} total)
           </p>
         </div>
@@ -64,22 +64,22 @@ export default async function AdminProprietaryToolsPage() {
                     <img
                       src={tool.logo}
                       alt={tool.name}
-                      className="h-12 w-12 rounded-lg object-contain bg-slate-100 p-1"
+                      className="h-12 w-12 rounded-lg object-contain bg-muted p-1"
                     />
                   ) : (
-                    <div className="h-12 w-12 rounded-lg bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-lg">
+                    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center text-muted-foreground font-bold text-lg">
                       {tool.name[0]}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
                     <CardTitle className="text-base truncate">{tool.name}</CardTitle>
-                    <p className="text-xs text-slate-500 truncate">/{tool.slug}</p>
+                    <p className="text-xs text-muted-foreground truncate">/{tool.slug}</p>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
                 {tool.description && (
-                  <p className="text-sm text-slate-600 line-clamp-2 mb-3">
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                     {tool.description}
                   </p>
                 )}
@@ -88,7 +88,7 @@ export default async function AdminProprietaryToolsPage() {
                     {tool._count.alternatives} alternatives
                   </Badge>
                   {tool.company && (
-                    <span className="text-xs text-slate-500">{tool.company}</span>
+                    <span className="text-xs text-muted-foreground">{tool.company}</span>
                   )}
                 </div>
               </CardContent>
@@ -97,8 +97,8 @@ export default async function AdminProprietaryToolsPage() {
         ))}
 
         {tools.length === 0 && (
-          <div className="col-span-full rounded-lg border border-dashed border-slate-300 p-8 text-center">
-            <p className="text-slate-500">No proprietary tools yet</p>
+          <div className="col-span-full rounded-lg border border-dashed border p-8 text-center">
+            <p className="text-muted-foreground">No proprietary tools yet</p>
             <Link href="/admin/alternatives/proprietary/new">
               <Button variant="outline" className="mt-4">
                 Add your first proprietary tool

@@ -66,72 +66,72 @@ export default function AdminEventsDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Events Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Events Dashboard</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Manage open source events, conferences, and workshops
         </p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-500/10">
               <svg className="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Total Events</p>
-              <p className="text-2xl font-bold text-slate-900">
+              <p className="text-sm font-medium text-muted-foreground">Total Events</p>
+              <p className="text-2xl font-bold text-foreground">
                 {isLoading ? "..." : stats?.total || 0}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-500/10">
               <svg className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Upcoming</p>
-              <p className="text-2xl font-bold text-slate-900">
+              <p className="text-sm font-medium text-muted-foreground">Upcoming</p>
+              <p className="text-2xl font-bold text-foreground">
                 {isLoading ? "..." : stats?.upcoming || 0}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-500/10">
               <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Ongoing</p>
-              <p className="text-2xl font-bold text-slate-900">
+              <p className="text-sm font-medium text-muted-foreground">Ongoing</p>
+              <p className="text-2xl font-bold text-foreground">
                 {isLoading ? "..." : stats?.ongoing || 0}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border bg-card p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100">
-              <svg className="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
+              <svg className="h-6 w-6 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500">Past</p>
-              <p className="text-2xl font-bold text-slate-900">
+              <p className="text-sm font-medium text-muted-foreground">Past</p>
+              <p className="text-2xl font-bold text-foreground">
                 {isLoading ? "..." : stats?.past || 0}
               </p>
             </div>
@@ -140,8 +140,8 @@ export default function AdminEventsDashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Quick Actions</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h2>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/admin/events/new"
@@ -154,7 +154,7 @@ export default function AdminEventsDashboard() {
           </Link>
           <Link
             href="/admin/events/list"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
@@ -163,7 +163,7 @@ export default function AdminEventsDashboard() {
           </Link>
           <Link
             href="/admin/events/settings"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
@@ -174,17 +174,17 @@ export default function AdminEventsDashboard() {
       </div>
 
       {/* Recent Events */}
-      <div className="rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">Recent Events</h2>
+      <div className="rounded-xl border bg-card">
+        <div className="border-b border px-6 py-4">
+          <h2 className="text-lg font-semibold text-foreground">Recent Events</h2>
         </div>
-        <div className="divide-y divide-slate-200">
+        <div className="divide-y divide-border">
           {isLoading ? (
-            <div className="px-6 py-8 text-center text-sm text-slate-500">
+            <div className="px-6 py-8 text-center text-sm text-muted-foreground">
               Loading...
             </div>
           ) : recentEvents.length === 0 ? (
-            <div className="px-6 py-8 text-center text-sm text-slate-500">
+            <div className="px-6 py-8 text-center text-sm text-muted-foreground">
               No events yet.{" "}
               <Link href="/admin/events/new" className="text-amber-600 hover:underline">
                 Add your first event
@@ -198,14 +198,14 @@ export default function AdminEventsDashboard() {
               return (
                 <div key={event.id} className="flex items-center justify-between px-6 py-4">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-medium text-slate-900">{event.name}</p>
-                      <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <p className="font-medium text-foreground">{event.name}</p>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         {event.eventType && (
                           <span className="capitalize">{event.eventType}</span>
                         )}
@@ -223,13 +223,13 @@ export default function AdminEventsDashboard() {
                       {status.charAt(0).toUpperCase() + status.slice(1)}
                     </span>
                     {!event.isActive && (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
+                      <span className="inline-flex items-center rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400">
                         Inactive
                       </span>
                     )}
                     <Link
                       href={`/admin/events/${event.id}`}
-                      className="text-sm font-medium text-amber-600 hover:text-amber-700"
+                      className="text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
                     >
                       Edit
                     </Link>
@@ -240,10 +240,10 @@ export default function AdminEventsDashboard() {
           )}
         </div>
         {recentEvents.length > 0 && (
-          <div className="border-t border-slate-200 px-6 py-3">
+          <div className="border-t border px-6 py-3">
             <Link
               href="/admin/events/list"
-              className="text-sm font-medium text-amber-600 hover:text-amber-700"
+              className="text-sm font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400"
             >
               View all events →
             </Link>

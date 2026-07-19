@@ -181,7 +181,7 @@ export function ProgramEditForm({ program }: ProgramEditFormProps) {
         <div className="flex items-center justify-between">
           <div>
             <Label htmlFor="isActive">Active</Label>
-            <p className="text-xs text-slate-500">Show publicly</p>
+            <p className="text-xs text-muted-foreground">Show publicly</p>
           </div>
           <Switch
             id="isActive"
@@ -193,7 +193,7 @@ export function ProgramEditForm({ program }: ProgramEditFormProps) {
         <div className="flex items-center justify-between">
           <div>
             <Label htmlFor="isFeatured">Featured</Label>
-            <p className="text-xs text-slate-500">Highlight on homepage</p>
+            <p className="text-xs text-muted-foreground">Highlight on homepage</p>
           </div>
           <Switch
             id="isFeatured"
@@ -205,15 +205,15 @@ export function ProgramEditForm({ program }: ProgramEditFormProps) {
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Changes saved!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Changes saved!</p>
         </div>
       )}
 

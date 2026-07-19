@@ -45,12 +45,12 @@ function timeAgo(dateString: string): string {
 }
 
 const labelColors: Record<string, string> = {
-  "good first issue": "bg-green-100 text-green-700",
-  "help wanted": "bg-blue-100 text-blue-700",
-  "bug": "bg-red-100 text-red-700",
-  "documentation": "bg-purple-100 text-purple-700",
-  "enhancement": "bg-yellow-100 text-yellow-700",
-  "beginner": "bg-teal-100 text-teal-700",
+  "good first issue": "bg-green-500/10 text-green-700 dark:text-green-400",
+  "help wanted": "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+  "bug": "bg-red-500/10 text-red-700 dark:text-red-400",
+  "documentation": "bg-purple-500/10 text-purple-700 dark:text-purple-400",
+  "enhancement": "bg-yellow-500/10 text-yellow-700",
+  "beginner": "bg-teal-500/10 text-teal-700 dark:text-teal-400",
 };
 
 function getLabelColor(label: string): string {
@@ -58,7 +58,7 @@ function getLabelColor(label: string): string {
   for (const [key, value] of Object.entries(labelColors)) {
     if (lowerLabel.includes(key)) return value;
   }
-  return "bg-gray-100 text-gray-700";
+  return "bg-muted text-foreground";
 }
 
 export function RecentIssues({ issues }: RecentIssuesProps) {
@@ -72,8 +72,8 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
-            <Bug className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-8 text-muted-foreground">
+            <Bug className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
             <p className="font-medium">No issues available</p>
             <p className="text-sm mt-1">Check back later for new issues</p>
             <Button variant="outline" size="sm" className="mt-4" asChild>
@@ -94,7 +94,7 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
             Good First Issues
           </CardTitle>
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/explore?hasGoodFirstIssues=true" className="text-green-600 hover:text-green-700">
+            <Link href="/explore?hasGoodFirstIssues=true" className="text-green-600 hover:text-green-700 dark:text-green-400">
               View all
             </Link>
           </Button>
@@ -108,7 +108,7 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div className="p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors group">
+            <div className="p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors group">
               <div className="flex items-start gap-3">
                 {/* Project Avatar */}
                 <div className="h-8 w-8 rounded-lg overflow-hidden bg-gray-200 shrink-0 mt-0.5">
@@ -121,7 +121,7 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="h-full w-full flex items-center justify-center text-gray-500 font-bold text-xs">
+                    <div className="h-full w-full flex items-center justify-center text-muted-foreground font-bold text-xs">
                       {issue.project.fullName.split("/")[0][0].toUpperCase()}
                     </div>
                   )}
@@ -129,10 +129,10 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
                 
                 {/* Issue Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-gray-900 text-sm line-clamp-1">
+                  <p className="font-medium text-foreground text-sm line-clamp-1">
                     {issue.title}
                   </p>
-                  <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                     <span className="truncate">{issue.project.fullName}</span>
                     {issue.project.language && (
                       <>
@@ -152,18 +152,18 @@ export function RecentIssues({ issues }: RecentIssuesProps) {
                         {label}
                       </Badge>
                     ))}
-                    <span className="flex items-center gap-1 text-xs text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <MessageCircle className="h-3 w-3" />
                       {issue.comments}
                     </span>
-                    <span className="flex items-center gap-1 text-xs text-gray-400">
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
                       {timeAgo(issue.githubCreatedAt)}
                     </span>
                   </div>
                 </div>
                 
-                <ExternalLink className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
               </div>
             </div>
           </Link>

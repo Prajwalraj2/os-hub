@@ -47,26 +47,26 @@ export default async function EditCategoryPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <Link href="/admin/alternatives/categories" className="hover:text-slate-700">
+        <Link href="/admin/alternatives/categories" className="hover:text-foreground">
           Categories
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{category.name}</span>
+        <span className="text-foreground">{category.name}</span>
       </nav>
 
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
-          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center text-3xl">
+          <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center text-3xl">
             {category.icon || "📁"}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{category.name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{category.name}</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline">/{category.slug}</Badge>
               <Badge variant="secondary">Order: {category.displayOrder}</Badge>
@@ -85,19 +85,19 @@ export default async function EditCategoryPage({ params }: PageProps) {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Domains</p>
-          <p className="text-2xl font-bold text-slate-900">{category._count.domains}</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Domains</p>
+          <p className="text-2xl font-bold text-foreground">{category._count.domains}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Tool Categories</p>
-          <p className="text-2xl font-bold text-slate-900">
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Tool Categories</p>
+          <p className="text-2xl font-bold text-foreground">
             {category.domains.reduce((sum, d) => sum + d._count.toolCategories, 0)}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Alternatives</p>
-          <p className="text-2xl font-bold text-slate-900">
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Alternatives</p>
+          <p className="text-2xl font-bold text-foreground">
             {category.domains.reduce((sum, d) => sum + d._count.alternatives, 0)}
           </p>
         </div>
@@ -135,26 +135,26 @@ export default async function EditCategoryPage({ params }: PageProps) {
                   <Link
                     key={domain.id}
                     href={`/admin/alternatives/domains/${domain.id}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{domain.icon || "📂"}</span>
                       <div>
-                        <p className="font-medium text-slate-900">{domain.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-medium text-foreground">{domain.name}</p>
+                        <p className="text-xs text-muted-foreground">
                           {domain._count.toolCategories} tool categories • {domain._count.alternatives} alternatives
                         </p>
                       </div>
                     </div>
-                    <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </Link>
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-                <p className="text-sm text-slate-500">No domains yet</p>
+              <div className="rounded-lg border border-dashed border p-6 text-center">
+                <p className="text-sm text-muted-foreground">No domains yet</p>
                 <Link
                   href={`/admin/alternatives/domains/new?categoryId=${category.id}`}
                   className="text-sm text-emerald-600 hover:underline"

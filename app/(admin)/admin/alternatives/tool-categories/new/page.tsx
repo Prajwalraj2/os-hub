@@ -32,22 +32,22 @@ export default async function NewToolCategoryPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <Link href="/admin/alternatives/tool-categories" className="hover:text-slate-700">
+        <Link href="/admin/alternatives/tool-categories" className="hover:text-foreground">
           Tool Categories
         </Link>
         <span>/</span>
-        <span className="text-slate-900">New</span>
+        <span className="text-foreground">New</span>
       </nav>
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Create Tool Category</h1>
-        <p className="text-slate-500">Add a new tool category under a domain</p>
+        <h1 className="text-2xl font-bold text-foreground">Create Tool Category</h1>
+        <p className="text-muted-foreground">Add a new tool category under a domain</p>
       </div>
 
       {/* Form */}

@@ -18,8 +18,8 @@ export default async function SettingsPage() {
     <div className="space-y-6 max-w-2xl">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Settings ⚙️</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-foreground">Settings ⚙️</h1>
+        <p className="text-muted-foreground mt-1">
           Manage your profile and preferences.
         </p>
       </div>
@@ -43,10 +43,10 @@ export default async function SettingsPage() {
             )}
             <div>
               <p className="font-semibold">{session?.user?.name}</p>
-              <p className="text-sm text-gray-500">{session?.user?.email}</p>
+              <p className="text-sm text-muted-foreground">{session?.user?.email}</p>
             </div>
           </div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Profile info is synced from your GitHub account.
           </p>
         </CardContent>
@@ -68,7 +68,7 @@ export default async function SettingsPage() {
               placeholder="e.g., TypeScript, Python, Go" 
               disabled
             />
-            <p className="text-xs text-gray-500">Coming soon</p>
+            <p className="text-xs text-muted-foreground">Coming soon</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="frameworks">Frameworks & Tools</Label>
@@ -77,7 +77,7 @@ export default async function SettingsPage() {
               placeholder="e.g., React, Node.js, Docker" 
               disabled
             />
-            <p className="text-xs text-gray-500">Coming soon</p>
+            <p className="text-xs text-muted-foreground">Coming soon</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="level">Experience Level</Label>
@@ -86,7 +86,7 @@ export default async function SettingsPage() {
               placeholder="Beginner / Intermediate / Advanced" 
               disabled
             />
-            <p className="text-xs text-gray-500">Coming soon</p>
+            <p className="text-xs text-muted-foreground">Coming soon</p>
           </div>
         </CardContent>
       </Card>
@@ -100,7 +100,7 @@ export default async function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Notification preferences coming soon.
           </p>
         </CardContent>
@@ -118,7 +118,7 @@ export default async function SettingsPage() {
           <Button variant="destructive" disabled>
             Delete Account
           </Button>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             Account deletion coming soon.
           </p>
         </CardContent>

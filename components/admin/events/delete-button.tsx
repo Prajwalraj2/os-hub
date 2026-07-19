@@ -69,7 +69,7 @@ export function DeleteEventButton({
       <AlertDialogTrigger asChild>
         {variant === "icon" ? (
           <button
-            className="text-red-600 hover:text-red-700 p-1"
+            className="text-red-600 hover:text-red-700 dark:text-red-400 p-1"
             title="Delete event"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -91,7 +91,7 @@ export function DeleteEventButton({
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
-          <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+          <div className="rounded-lg bg-red-500/10 border border-red-200 p-3 text-sm text-red-700 dark:text-red-400">
             {error}
           </div>
         )}

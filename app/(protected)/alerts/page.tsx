@@ -61,31 +61,31 @@ const typeConfig: Record<string, {
     icon: Bug,
     label: "New Issue",
     color: "text-emerald-600",
-    bgColor: "bg-emerald-100",
+    bgColor: "bg-emerald-500/10",
   },
   deadline_reminder: {
     icon: Calendar,
     label: "Deadline",
     color: "text-amber-600",
-    bgColor: "bg-amber-100",
+    bgColor: "bg-amber-500/10",
   },
   pr_merged: {
     icon: GitPullRequest,
     label: "PR Merged",
     color: "text-purple-600",
-    bgColor: "bg-purple-100",
+    bgColor: "bg-purple-500/10",
   },
   streak_milestone: {
     icon: Flame,
     label: "Streak",
     color: "text-orange-600",
-    bgColor: "bg-orange-100",
+    bgColor: "bg-orange-500/10",
   },
   system: {
     icon: Megaphone,
     label: "System",
     color: "text-blue-600",
-    bgColor: "bg-blue-100",
+    bgColor: "bg-blue-500/10",
   },
 };
 
@@ -202,10 +202,10 @@ export default function AlertsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Notifications
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             {unreadCount > 0 
               ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}` 
               : "You're all caught up!"}
@@ -229,11 +229,11 @@ export default function AlertsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-card rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-gray-400" />
-            <span className="text-sm font-medium text-gray-700">Filter:</span>
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">Filter:</span>
           </div>
           
           {/* Read Status Filter */}
@@ -292,7 +292,7 @@ export default function AlertsPage() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-200 p-4 animate-pulse">
+            <div key={i} className="bg-card rounded-xl border p-4 animate-pulse">
               <div className="flex items-start gap-4">
                 <div className="h-10 w-10 bg-gray-200 rounded-full" />
                 <div className="flex-1">
@@ -304,12 +304,12 @@ export default function AlertsPage() {
           ))}
         </div>
       ) : notifications.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <Bell className="h-8 w-8 text-gray-400" />
+        <div className="bg-card rounded-xl border p-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <Bell className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-1">No notifications</h3>
-          <p className="text-sm text-gray-500">
+          <h3 className="font-semibold text-foreground mb-1">No notifications</h3>
+          <p className="text-sm text-muted-foreground">
             {readFilter === "unread" 
               ? "You have no unread notifications"
               : "You'll see notifications here when there's activity"}
@@ -321,8 +321,8 @@ export default function AlertsPage() {
             const config = typeConfig[notification.type] || {
               icon: Bell,
               label: "Notification",
-              color: "text-gray-600",
-              bgColor: "bg-gray-100",
+              color: "text-muted-foreground",
+              bgColor: "bg-muted",
             };
             const Icon = config.icon;
             
@@ -330,7 +330,7 @@ export default function AlertsPage() {
               <div
                 key={notification.id}
                 className={cn(
-                  "bg-white rounded-xl border border-gray-200 p-4 hover:border-gray-300 transition-all",
+                  "bg-card rounded-xl border p-4 hover:border transition-all",
                   !notification.isRead && "border-l-4 border-l-blue-500"
                 )}
               >
@@ -350,7 +350,7 @@ export default function AlertsPage() {
                       <div>
                         <p className={cn(
                           "text-sm",
-                          !notification.isRead ? "font-semibold text-gray-900" : "font-medium text-gray-700"
+                          !notification.isRead ? "font-semibold text-foreground" : "font-medium text-foreground"
                         )}>
                           {notification.title}
                         </p>
@@ -359,12 +359,12 @@ export default function AlertsPage() {
                         </Badge>
                       </div>
                       
-                      <span className="text-xs text-gray-400 flex-shrink-0">
+                      <span className="text-xs text-muted-foreground flex-shrink-0">
                         {formatDate(notification.createdAt)}
                       </span>
                     </div>
                     
-                    <p className="text-sm text-gray-600 mt-2">
+                    <p className="text-sm text-muted-foreground mt-2">
                       {notification.message}
                     </p>
                     
@@ -402,7 +402,7 @@ export default function AlertsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => deleteNotification(notification.id)}
-                        className="text-gray-400 hover:text-red-600"
+                        className="text-muted-foreground hover:text-red-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -428,7 +428,7 @@ export default function AlertsPage() {
             Previous
           </Button>
           
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {pagination.totalPages}
           </span>
           

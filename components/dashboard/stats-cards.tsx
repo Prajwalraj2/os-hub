@@ -38,7 +38,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: stats.totalPRsCreated,
       icon: GitPullRequest,
       color: "text-blue-600",
-      bgColor: "bg-blue-50",
+      bgColor: "bg-blue-500/10",
       description: "Total pull requests opened",
     },
     {
@@ -46,7 +46,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: stats.totalPRsMerged,
       icon: GitMerge,
       color: "text-green-600",
-      bgColor: "bg-green-50",
+      bgColor: "bg-green-500/10",
       description: "Successfully merged PRs",
     },
     {
@@ -54,7 +54,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: `${stats.mergeRate}%`,
       icon: Percent,
       color: "text-purple-600",
-      bgColor: "bg-purple-50",
+      bgColor: "bg-purple-500/10",
       description: "PR acceptance rate",
     },
     {
@@ -62,7 +62,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: stats.contributionStreak,
       icon: Flame,
       color: "text-orange-600",
-      bgColor: "bg-orange-50",
+      bgColor: "bg-orange-500/10",
       description: "Consecutive contribution days",
       suffix: stats.contributionStreak > 0 ? "🔥" : "",
     },
@@ -71,7 +71,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: stats.totalExternalPRs,
       icon: Code2,
       color: "text-indigo-600",
-      bgColor: "bg-indigo-50",
+      bgColor: "bg-indigo-500/10",
       description: "PRs to other repos (true OS!)",
     },
     {
@@ -79,7 +79,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
       value: stats.totalCodeReviews,
       icon: MessageSquare,
       color: "text-pink-600",
-      bgColor: "bg-pink-50",
+      bgColor: "bg-pink-500/10",
       description: "PRs you reviewed",
     },
   ];
@@ -94,10 +94,10 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
           <CardContent className="p-4">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                   {card.label}
                 </p>
-                <p className="mt-2 text-2xl font-bold text-gray-900">
+                <p className="mt-2 text-2xl font-bold text-foreground">
                   {card.value} {card.suffix}
                 </p>
               </div>
@@ -105,7 +105,7 @@ export function StatsCards({ stats, bookmarksCount }: StatsCardsProps) {
                 <card.icon className="h-5 w-5" />
               </div>
             </div>
-            <p className="mt-2 text-xs text-gray-400">{card.description}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{card.description}</p>
           </CardContent>
         </Card>
       ))}

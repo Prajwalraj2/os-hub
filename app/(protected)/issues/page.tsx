@@ -72,18 +72,18 @@ interface Pagination {
 
 // Label color mapping for common labels
 const labelColors: Record<string, string> = {
-  "good first issue": "bg-emerald-100 text-emerald-700 border-emerald-200",
-  "help wanted": "bg-amber-100 text-amber-700 border-amber-200",
-  "bug": "bg-red-100 text-red-700 border-red-200",
-  "enhancement": "bg-blue-100 text-blue-700 border-blue-200",
-  "documentation": "bg-purple-100 text-purple-700 border-purple-200",
-  "beginner": "bg-green-100 text-green-700 border-green-200",
-  "easy": "bg-teal-100 text-teal-700 border-teal-200",
+  "good first issue": "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200",
+  "help wanted": "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200",
+  "bug": "bg-red-500/10 text-red-700 dark:text-red-400 border-red-200",
+  "enhancement": "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200",
+  "documentation": "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200",
+  "beginner": "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200",
+  "easy": "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-200",
 };
 
 function getLabelColor(label: string): string {
   const key = label.toLowerCase();
-  return labelColors[key] || "bg-gray-100 text-gray-700 border-gray-200";
+  return labelColors[key] || "bg-muted text-foreground border";
 }
 
 function formatTimeAgo(dateString: string): string {
@@ -210,10 +210,10 @@ export default function IssuesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Good First Issues
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Find beginner-friendly issues to start contributing
           </p>
         </div>
@@ -223,7 +223,7 @@ export default function IssuesPage() {
             variant="outline"
             size="sm"
             onClick={() => setShowFilters(!showFilters)}
-            className={cn(showFilters && "bg-gray-100")}
+            className={cn(showFilters && "bg-muted")}
           >
             <SlidersHorizontal className="h-4 w-4 mr-2" />
             Filters
@@ -248,17 +248,17 @@ export default function IssuesPage() {
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search issues..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 bg-white"
+          className="pl-10 bg-card"
         />
         {search && (
           <button
             onClick={() => setSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -267,9 +267,9 @@ export default function IssuesPage() {
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
+        <div className="bg-card rounded-xl border p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+            <h3 className="font-semibold text-foreground flex items-center gap-2">
               <Filter className="h-4 w-4" />
               Filters
             </h3>
@@ -282,7 +282,7 @@ export default function IssuesPage() {
 
           {/* Language Filter */}
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
               <Code2 className="h-4 w-4" />
               Language
             </label>
@@ -296,8 +296,8 @@ export default function IssuesPage() {
                   className={cn(
                     "px-3 py-1.5 text-sm rounded-lg border transition-colors",
                     selectedLanguage === language
-                      ? "bg-gray-900 text-white border-gray-900"
-                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+                      ? "bg-gray-900 text-white border-foreground"
+                      : "bg-card text-foreground border hover:border"
                   )}
                 >
                   {language}
@@ -309,7 +309,7 @@ export default function IssuesPage() {
 
           {/* Label Filter */}
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
               <Tag className="h-4 w-4" />
               Label
             </label>
@@ -323,7 +323,7 @@ export default function IssuesPage() {
                   className={cn(
                     "px-3 py-1.5 text-sm rounded-lg border transition-colors",
                     selectedLabel === label
-                      ? "bg-gray-900 text-white border-gray-900"
+                      ? "bg-gray-900 text-white border-foreground"
                       : getLabelColor(label)
                   )}
                 >
@@ -337,11 +337,11 @@ export default function IssuesPage() {
           {/* Sort Options */}
           <div className="flex items-center gap-4">
             <div>
-              <label className="text-sm font-medium text-gray-700">Sort by</label>
+              <label className="text-sm font-medium text-foreground">Sort by</label>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:border-gray-300 focus:ring-0"
+                className="mt-1 block w-full rounded-md border px-3 py-2 text-sm focus:border focus:ring-0"
               >
                 <option value="created">Date Created</option>
                 <option value="updated">Last Updated</option>
@@ -349,11 +349,11 @@ export default function IssuesPage() {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium text-gray-700">Order</label>
+              <label className="text-sm font-medium text-foreground">Order</label>
               <select
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value as "asc" | "desc")}
-                className="mt-1 block w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:border-gray-300 focus:ring-0"
+                className="mt-1 block w-full rounded-md border px-3 py-2 text-sm focus:border focus:ring-0"
               >
                 <option value="desc">Newest First</option>
                 <option value="asc">Oldest First</option>
@@ -366,7 +366,7 @@ export default function IssuesPage() {
       {/* Active Filters Display */}
       {hasActiveFilters && !showFilters && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-gray-500">Active filters:</span>
+          <span className="text-sm text-muted-foreground">Active filters:</span>
           {selectedLanguage && (
             <Badge variant="secondary" className="gap-1">
               {selectedLanguage}
@@ -399,7 +399,7 @@ export default function IssuesPage() {
 
       {/* Results Count */}
       {pagination && (
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-muted-foreground">
           Showing {issues.length} of {pagination.totalCount} issues
         </div>
       )}
@@ -410,7 +410,7 @@ export default function IssuesPage() {
           {[...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl border border-gray-200 p-4 animate-pulse"
+              className="bg-card rounded-xl border p-4 animate-pulse"
             >
               <div className="h-5 bg-gray-200 rounded w-3/4 mb-3" />
               <div className="flex items-center gap-4 mb-3">
@@ -425,12 +425,12 @@ export default function IssuesPage() {
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <Search className="h-8 w-8 text-gray-400" />
+        <div className="bg-card rounded-xl border p-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <Search className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-1">No issues found</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <h3 className="font-semibold text-foreground mb-1">No issues found</h3>
+          <p className="text-sm text-muted-foreground mb-4">
             Try adjusting your filters or search term
           </p>
           {hasActiveFilters && (
@@ -444,7 +444,7 @@ export default function IssuesPage() {
           {issues.map((issue) => (
             <div
               key={issue.id}
-              className="bg-white rounded-xl border border-gray-200 p-4 hover:border-gray-300 hover:shadow-sm transition-all group"
+              className="bg-card rounded-xl border p-4 hover:border hover:shadow-sm transition-all group"
             >
               {/* Issue Title */}
               <div className="flex items-start justify-between gap-4">
@@ -452,11 +452,11 @@ export default function IssuesPage() {
                   href={issue.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-gray-900 hover:text-blue-600 transition-colors line-clamp-2 flex-1"
+                  className="font-medium text-foreground hover:text-blue-600 transition-colors line-clamp-2 flex-1"
                 >
                   {issue.title}
                 </a>
-                <ExternalLink className="h-4 w-4 text-gray-400 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
 
               {/* Project Info */}
@@ -476,11 +476,11 @@ export default function IssuesPage() {
                 )}
                 <Link
                   href={`/explore/${issue.project.fullName}`}
-                  className="text-sm text-gray-600 hover:text-gray-900"
+                  className="text-sm text-muted-foreground hover:text-foreground"
                 >
                   {issue.project.fullName}
                 </Link>
-                <div className="flex items-center gap-1 text-sm text-gray-500">
+                <div className="flex items-center gap-1 text-sm text-muted-foreground">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   {issue.project.stars.toLocaleString()}
                 </div>
@@ -505,14 +505,14 @@ export default function IssuesPage() {
                   </span>
                 ))}
                 {issue.labels.length > 4 && (
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground">
                     +{issue.labels.length - 4} more
                   </span>
                 )}
                 
                 <span className="flex-1" />
                 
-                <div className="flex items-center gap-3 text-xs text-gray-500">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <MessageSquare className="h-3.5 w-3.5" />
                     {issue.comments}
@@ -541,7 +541,7 @@ export default function IssuesPage() {
             Previous
           </Button>
           
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {pagination.totalPages}
           </span>
           

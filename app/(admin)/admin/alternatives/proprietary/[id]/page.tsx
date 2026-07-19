@@ -51,16 +51,16 @@ export default async function EditProprietaryToolPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <Link href="/admin/alternatives/proprietary" className="hover:text-slate-700">
+        <Link href="/admin/alternatives/proprietary" className="hover:text-foreground">
           Proprietary Tools
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{tool.name}</span>
+        <span className="text-foreground">{tool.name}</span>
       </nav>
 
       {/* Header */}
@@ -70,15 +70,15 @@ export default async function EditProprietaryToolPage({ params }: PageProps) {
             <img
               src={tool.logo}
               alt={tool.name}
-              className="h-16 w-16 rounded-xl object-contain bg-slate-100 p-2"
+              className="h-16 w-16 rounded-xl object-contain bg-muted p-2"
             />
           ) : (
-            <div className="h-16 w-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-2xl">
+            <div className="h-16 w-16 rounded-xl bg-muted flex items-center justify-center text-muted-foreground font-bold text-2xl">
               {tool.name[0]}
             </div>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{tool.name}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{tool.name}</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="outline">/{tool.slug}</Badge>
               {tool.company && (
@@ -99,18 +99,18 @@ export default async function EditProprietaryToolPage({ params }: PageProps) {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Open Source Alternatives</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Open Source Alternatives</p>
           <p className="text-2xl font-bold text-emerald-600">{tool._count.alternatives}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-sm text-slate-500">Website</p>
+        <div className="rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">Website</p>
           {tool.website ? (
             <a href={tool.website} target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:underline truncate block">
               {tool.website}
             </a>
           ) : (
-            <p className="text-slate-400">Not set</p>
+            <p className="text-muted-foreground">Not set</p>
           )}
         </div>
       </div>
@@ -140,47 +140,47 @@ export default async function EditProprietaryToolPage({ params }: PageProps) {
                   <Link
                     key={link.id}
                     href={`/admin/alternatives/items/${link.alternative.id}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       {link.alternative.logo ? (
                         <img
                           src={link.alternative.logo}
                           alt={link.alternative.name}
-                          className="h-8 w-8 rounded object-contain bg-slate-100 p-0.5"
+                          className="h-8 w-8 rounded object-contain bg-muted p-0.5"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-sm">
+                        <div className="h-8 w-8 rounded bg-emerald-500/10 flex items-center justify-center text-emerald-600 font-bold text-sm">
                           {link.alternative.name[0]}
                         </div>
                       )}
                       <div>
-                        <p className="font-medium text-slate-900">{link.alternative.name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="font-medium text-foreground">{link.alternative.name}</p>
+                        <p className="text-xs text-muted-foreground">
                           ⭐ {link.alternative.stars?.toLocaleString() || 0}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {link.alternative.isFeatured && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Featured</span>
+                        <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">Featured</span>
                       )}
-                      <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
                   </Link>
                 ))}
                 {tool._count.alternatives > 10 && (
-                  <p className="text-sm text-slate-500 text-center pt-2">
+                  <p className="text-sm text-muted-foreground text-center pt-2">
                     And {tool._count.alternatives - 10} more...
                   </p>
                 )}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-                <p className="text-sm text-slate-500">No alternatives linked yet</p>
-                <p className="text-xs text-slate-400 mt-1">
+              <div className="rounded-lg border border-dashed border p-6 text-center">
+                <p className="text-sm text-muted-foreground">No alternatives linked yet</p>
+                <p className="text-xs text-muted-foreground mt-1">
                   Link alternatives from the Alternatives page
                 </p>
               </div>

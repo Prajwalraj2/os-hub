@@ -115,7 +115,7 @@ export function CategoryForm({ category, mode }: CategoryFormProps) {
           placeholder="e.g., tech"
           required
         />
-        <p className="text-xs text-slate-500">URL-friendly identifier</p>
+        <p className="text-xs text-muted-foreground">URL-friendly identifier</p>
       </div>
 
       {/* Description */}
@@ -145,7 +145,7 @@ export function CategoryForm({ category, mode }: CategoryFormProps) {
             <span className="text-3xl">{formData.icon}</span>
           )}
         </div>
-        <p className="text-xs text-slate-500">Single emoji to represent this category</p>
+        <p className="text-xs text-muted-foreground">Single emoji to represent this category</p>
       </div>
 
       {/* Display Order */}
@@ -158,20 +158,20 @@ export function CategoryForm({ category, mode }: CategoryFormProps) {
           onChange={(e) => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })}
           min={0}
         />
-        <p className="text-xs text-slate-500">Lower numbers appear first</p>
+        <p className="text-xs text-muted-foreground">Lower numbers appear first</p>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Changes saved!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Changes saved!</p>
         </div>
       )}
 

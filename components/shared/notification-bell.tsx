@@ -147,7 +147,7 @@ export function NotificationBell() {
           setIsOpen(!isOpen);
           if (!isOpen) fetchNotifications();
         }}
-        className="relative p-2 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+        className="relative p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         aria-label="Notifications"
       >
         <Bell className="h-5 w-5" />
@@ -160,10 +160,10 @@ export function NotificationBell() {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-card rounded-xl border border shadow-xl z-50 overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50/50">
-            <h3 className="font-semibold text-gray-900">Notifications</h3>
+          <div className="flex items-center justify-between px-4 py-3 border-b border bg-muted/50/50">
+            <h3 className="font-semibold text-foreground">Notifications</h3>
             <div className="flex items-center gap-2">
               {unreadCount > 0 && (
                 <Button
@@ -178,7 +178,7 @@ export function NotificationBell() {
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded hover:bg-gray-200 text-gray-400 hover:text-gray-600"
+                className="p-1 rounded hover:bg-gray-200 text-muted-foreground hover:text-muted-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -189,15 +189,15 @@ export function NotificationBell() {
           <div className="max-h-[400px] overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-8 text-center">
-                <Bell className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm text-gray-500">No notifications yet</p>
+                <Bell className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No notifications yet</p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border">
                 {notifications.map((notification) => {
                   const Icon = typeIcons[notification.type] || Bell;
                   
@@ -205,8 +205,8 @@ export function NotificationBell() {
                     <div
                       key={notification.id}
                       className={cn(
-                        "px-4 py-3 hover:bg-gray-50 transition-colors",
-                        !notification.isRead && "bg-blue-50/50"
+                        "px-4 py-3 hover:bg-muted/50 transition-colors",
+                        !notification.isRead && "bg-blue-500/10/50"
                       )}
                     >
                       <div className="flex gap-3">
@@ -214,8 +214,8 @@ export function NotificationBell() {
                         <div className={cn(
                           "h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0",
                           !notification.isRead 
-                            ? "bg-blue-100 text-blue-600" 
-                            : "bg-gray-100 text-gray-500"
+                            ? "bg-blue-500/10 text-blue-600" 
+                            : "bg-muted text-muted-foreground"
                         )}>
                           <Icon className="h-4 w-4" />
                         </div>
@@ -225,7 +225,7 @@ export function NotificationBell() {
                           <div className="flex items-start justify-between gap-2">
                             <p className={cn(
                               "text-sm line-clamp-1",
-                              !notification.isRead ? "font-medium text-gray-900" : "text-gray-700"
+                              !notification.isRead ? "font-medium text-foreground" : "text-foreground"
                             )}>
                               {notification.title}
                             </p>
@@ -235,7 +235,7 @@ export function NotificationBell() {
                                   e.stopPropagation();
                                   markAsRead(notification.id);
                                 }}
-                                className="p-1 rounded hover:bg-gray-200 text-gray-400 hover:text-gray-600"
+                                className="p-1 rounded hover:bg-gray-200 text-muted-foreground hover:text-muted-foreground"
                                 title="Mark as read"
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -243,12 +243,12 @@ export function NotificationBell() {
                             )}
                           </div>
                           
-                          <p className="text-xs text-gray-500 line-clamp-2 mt-0.5">
+                          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
                             {notification.message}
                           </p>
                           
                           <div className="flex items-center justify-between mt-1.5">
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-muted-foreground">
                               {formatTimeAgo(notification.createdAt)}
                             </span>
                             
@@ -278,10 +278,10 @@ export function NotificationBell() {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-100 p-2 bg-gray-50/50">
+          <div className="border-t border p-2 bg-muted/50/50">
             <Link
               href="/alerts"
-              className="block w-full text-center text-sm text-gray-600 hover:text-gray-900 py-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="block w-full text-center text-sm text-muted-foreground hover:text-foreground py-2 hover:bg-muted rounded-lg transition-colors"
               onClick={() => setIsOpen(false)}
             >
               View all notifications

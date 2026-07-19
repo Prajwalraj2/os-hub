@@ -51,12 +51,12 @@ export default function AddProjectPage() {
   return (
     <div className="max-w-2xl">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/projects" className="hover:text-slate-700">
+      <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/projects" className="hover:text-foreground">
           Projects
         </Link>
         <span>/</span>
-        <span className="text-slate-900">Add New</span>
+        <span className="text-foreground">Add New</span>
       </nav>
 
       <Card>
@@ -80,15 +80,15 @@ export default function AddProjectPage() {
                 required
                 disabled={loading}
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Enter the full GitHub URL (e.g., https://github.com/vercel/next.js)
               </p>
             </div>
 
             {/* Error Message */}
             {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-                <p className="text-sm text-red-700">{error}</p>
+              <div className="rounded-lg bg-red-500/10 border border-red-200 p-4">
+                <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
               </div>
             )}
 
@@ -123,9 +123,9 @@ export default function AddProjectPage() {
           </form>
 
           {/* Help Section */}
-          <div className="mt-8 pt-6 border-t border-slate-200">
-            <h3 className="text-sm font-medium text-slate-900 mb-3">What happens next?</h3>
-            <ul className="space-y-2 text-sm text-slate-600">
+          <div className="mt-8 pt-6 border-t border">
+            <h3 className="text-sm font-medium text-foreground mb-3">What happens next?</h3>
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <svg className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

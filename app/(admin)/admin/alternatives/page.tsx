@@ -68,8 +68,8 @@ export default async function AdminAlternativesPage() {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Open Source Alternatives</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Open Source Alternatives</h1>
+          <p className="text-muted-foreground">
             Manage categories, domains, tools, and alternatives
           </p>
         </div>
@@ -84,7 +84,7 @@ export default async function AdminAlternativesPage() {
               <CardTitle className="text-3xl text-emerald-600">{stats.categoriesCount}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-slate-500">Top-level categories like Tech, Design</p>
+              <p className="text-xs text-muted-foreground">Top-level categories like Tech, Design</p>
             </CardContent>
           </Card>
         </Link>
@@ -96,7 +96,7 @@ export default async function AdminAlternativesPage() {
               <CardTitle className="text-3xl text-emerald-600">{stats.domainsCount}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-slate-500">Sub-categories like Web Dev, DevOps</p>
+              <p className="text-xs text-muted-foreground">Sub-categories like Web Dev, DevOps</p>
             </CardContent>
           </Card>
         </Link>
@@ -108,7 +108,7 @@ export default async function AdminAlternativesPage() {
               <CardTitle className="text-3xl text-emerald-600">{stats.toolCategoriesCount}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-slate-500">Specific tool types like IDE, Terminal</p>
+              <p className="text-xs text-muted-foreground">Specific tool types like IDE, Terminal</p>
             </CardContent>
           </Card>
         </Link>
@@ -120,7 +120,7 @@ export default async function AdminAlternativesPage() {
               <CardTitle className="text-3xl text-emerald-600">{stats.proprietaryToolsCount}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-slate-500">Commercial tools being replaced</p>
+              <p className="text-xs text-muted-foreground">Commercial tools being replaced</p>
             </CardContent>
           </Card>
         </Link>
@@ -128,14 +128,14 @@ export default async function AdminAlternativesPage() {
 
       {/* Alternatives Stats */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200">
+        <Card className="bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border-emerald-200">
           <CardHeader className="pb-2">
-            <CardDescription className="text-emerald-700">Total Alternatives</CardDescription>
-            <CardTitle className="text-4xl text-emerald-700">{stats.alternativesCount}</CardTitle>
+            <CardDescription className="text-emerald-700 dark:text-emerald-400">Total Alternatives</CardDescription>
+            <CardTitle className="text-4xl text-emerald-700 dark:text-emerald-400">{stats.alternativesCount}</CardTitle>
           </CardHeader>
           <CardContent>
             <Link href="/admin/alternatives/items">
-              <Button variant="outline" size="sm" className="border-emerald-300 text-emerald-700 hover:bg-emerald-100">
+              <Button variant="outline" size="sm" className="border-emerald-300 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10">
                 View All
               </Button>
             </Link>
@@ -148,7 +148,7 @@ export default async function AdminAlternativesPage() {
             <CardTitle className="text-3xl">{stats.featuredCount}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-slate-500">Highlighted on homepage</p>
+            <p className="text-xs text-muted-foreground">Highlighted on homepage</p>
           </CardContent>
         </Card>
 
@@ -158,7 +158,7 @@ export default async function AdminAlternativesPage() {
             <CardTitle className="text-3xl">{stats.linkedToProjectsCount}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-slate-500">Connected to OS Hub projects</p>
+            <p className="text-xs text-muted-foreground">Connected to OS Hub projects</p>
           </CardContent>
         </Card>
       </div>
@@ -228,32 +228,32 @@ export default async function AdminAlternativesPage() {
                 <Link
                   key={alt.id}
                   href={`/admin/alternatives/items/${alt.id}`}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     {alt.logo ? (
                       <img
                         src={alt.logo}
                         alt={alt.name}
-                        className="h-10 w-10 rounded-lg object-contain bg-slate-100 p-1"
+                        className="h-10 w-10 rounded-lg object-contain bg-muted p-1"
                       />
                     ) : (
-                      <div className="h-10 w-10 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">
+                      <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 font-bold">
                         {alt.name[0]}
                       </div>
                     )}
                     <div>
-                      <p className="font-medium text-slate-900">{alt.name}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-medium text-foreground">{alt.name}</p>
+                      <p className="text-xs text-muted-foreground">
                         {alt.toolCategory?.domain?.mainCategory?.name} → {alt.toolCategory?.domain?.name} → {alt.toolCategory?.name}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {alt.isFeatured && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Featured</span>
+                      <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-400">Featured</span>
                     )}
-                    <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
@@ -261,8 +261,8 @@ export default async function AdminAlternativesPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center">
-              <p className="text-sm text-slate-500">No alternatives yet</p>
+            <div className="rounded-lg border border-dashed border p-6 text-center">
+              <p className="text-sm text-muted-foreground">No alternatives yet</p>
               <Link href="/admin/alternatives/items/new">
                 <Button variant="outline" className="mt-4">
                   Add your first alternative

@@ -27,6 +27,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { CategoryPicker } from "@/components/admin/projects/category-picker";
+import type { CategoryOption } from "@/lib/services/category";
 
 interface Project {
   id: string;
@@ -47,6 +49,7 @@ interface Project {
   syncTier: string;
   lastSyncedAt: Date | null;
   createdAt: Date;
+  categoryId: string | null;
   bookmarksCount: number;
   programsCount: number;
 }
@@ -57,6 +60,7 @@ interface ProjectsTableProps {
   totalPages: number;
   currentPage: number;
   languages: string[];
+  categoryOptions: CategoryOption[];
   searchParams: Record<string, string | undefined>;
 }
 
@@ -66,6 +70,7 @@ export function ProjectsTable({
   totalPages,
   currentPage,
   languages,
+  categoryOptions,
   searchParams,
 }: ProjectsTableProps) {
   const router = useRouter();
@@ -219,33 +224,36 @@ export function ProjectsTable({
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-slate-200 overflow-hidden">
+      <div className="rounded-lg border overflow-hidden">
         <table className="w-full">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-muted/50 border-b border">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Project
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Field
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Stats
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Health
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Status
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Last Synced
               </th>
-              <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-500">
+              <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-border bg-card">
             {projects.map((project) => (
-              <tr key={project.id} className="hover:bg-slate-50 transition-colors">
+              <tr key={project.id} className="hover:bg-muted/50 transition-colors">
                 {/* Project Info */}
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
@@ -256,18 +264,18 @@ export function ProjectsTable({
                         className="h-8 w-8 rounded-lg"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-lg bg-slate-200" />
+                      <div className="h-8 w-8 rounded-lg bg-muted" />
                     )}
                     <div>
                       <Link
                         href={`/admin/projects/${project.id}`}
-                        className="font-medium text-slate-900 hover:text-violet-600"
+                        className="font-medium text-foreground hover:text-violet-600"
                       >
                         {project.fullName}
                       </Link>
                       <div className="flex items-center gap-2 mt-0.5">
                         {project.language && (
-                          <span className="text-xs text-slate-500">{project.language}</span>
+                          <span className="text-xs text-muted-foreground">{project.language}</span>
                         )}
                         {project.programsCount > 0 && (
                           <Badge variant="secondary" className="text-xs">
@@ -279,9 +287,18 @@ export function ProjectsTable({
                   </div>
                 </td>
 
+                {/* Field / Category */}
+                <td className="px-4 py-3">
+                  <CategoryPicker
+                    projectId={project.id}
+                    currentCategoryId={project.categoryId}
+                    categories={categoryOptions}
+                  />
+                </td>
+
                 {/* Stats */}
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-4 text-sm text-slate-600">
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <span title="Stars">⭐ {project.stars.toLocaleString()}</span>
                     <span title="Forks">🍴 {project.forks.toLocaleString()}</span>
                     {project.hasGoodFirstIssues && (
@@ -297,7 +314,7 @@ export function ProjectsTable({
                   {project.healthGrade ? (
                     <HealthBadge grade={project.healthGrade} score={project.healthScore} />
                   ) : (
-                    <span className="text-xs text-slate-400">Not rated</span>
+                    <span className="text-xs text-muted-foreground">Not rated</span>
                   )}
                 </td>
 
@@ -305,7 +322,7 @@ export function ProjectsTable({
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
                     {project.isArchived && (
-                      <Badge variant="secondary" className="bg-slate-100 text-slate-600">
+                      <Badge variant="secondary" className="bg-muted text-muted-foreground">
                         Archived
                       </Badge>
                     )}
@@ -325,7 +342,7 @@ export function ProjectsTable({
 
                 {/* Last Synced */}
                 <td className="px-4 py-3">
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-muted-foreground">
                     {project.lastSyncedAt
                       ? formatRelativeTime(new Date(project.lastSyncedAt))
                       : "Never"}
@@ -380,7 +397,7 @@ export function ProjectsTable({
 
             {projects.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                   No projects found
                 </td>
               </tr>
@@ -392,7 +409,7 @@ export function ProjectsTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Showing {(currentPage - 1) * 20 + 1} to {Math.min(currentPage * 20, totalCount)} of {totalCount} projects
           </p>
           <div className="flex gap-2">
@@ -422,19 +439,19 @@ export function ProjectsTable({
 // Health Grade Badge
 function HealthBadge({ grade, score }: { grade: string; score: number | null }) {
   const colors: Record<string, string> = {
-    "A+": "bg-emerald-100 text-emerald-700 border-emerald-200",
-    "A": "bg-green-100 text-green-700 border-green-200",
-    "B": "bg-lime-100 text-lime-700 border-lime-200",
-    "C": "bg-yellow-100 text-yellow-700 border-yellow-200",
-    "D": "bg-orange-100 text-orange-700 border-orange-200",
-    "F": "bg-red-100 text-red-700 border-red-200",
+    "A+": "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200",
+    "A": "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200",
+    "B": "bg-lime-500/10 text-lime-700 border-lime-200",
+    "C": "bg-yellow-500/10 text-yellow-700 border-yellow-200",
+    "D": "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-200",
+    "F": "bg-red-500/10 text-red-700 dark:text-red-400 border-red-200",
   };
 
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
-        colors[grade] || "bg-slate-100 text-slate-600"
+        colors[grade] || "bg-muted text-muted-foreground"
       )}
       title={score ? `Health Score: ${score}` : undefined}
     >

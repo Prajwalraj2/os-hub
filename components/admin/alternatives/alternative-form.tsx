@@ -250,7 +250,7 @@ export function AlternativeForm({
           <SelectContent>
             {Object.values(groupedDomains).map(({ category, domains: catDomains }) => (
               <div key={category.id}>
-                <div className="px-2 py-1.5 text-xs font-semibold text-slate-500 bg-slate-50">
+                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">
                   {category.name}
                 </div>
                 {catDomains.map((domain) => (
@@ -278,7 +278,7 @@ export function AlternativeForm({
             <SelectItem value="none">None</SelectItem>
             {Object.values(groupedCategories).map(({ domain, toolCategories: domainTCs }) => (
               <div key={domain.id}>
-                <div className="px-2 py-1.5 text-xs font-semibold text-slate-500 bg-slate-50">
+                <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">
                   {domain.mainCategory.name} → {domain.name}
                 </div>
                 {domainTCs.map((tc) => (
@@ -377,7 +377,7 @@ export function AlternativeForm({
           <img
             src={formData.logo}
             alt="Logo preview"
-            className="h-12 w-12 rounded-lg object-contain bg-slate-100 p-1 mt-2"
+            className="h-12 w-12 rounded-lg object-contain bg-muted p-1 mt-2"
             onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
           />
         )}
@@ -498,8 +498,8 @@ export function AlternativeForm({
               onClick={() => togglePlatform(platform)}
               className={`rounded-full px-3 py-1 text-sm transition-colors ${
                 formData.platforms.includes(platform)
-                  ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
-                  : "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300"
+                  : "bg-muted text-muted-foreground border hover:bg-muted"
               }`}
             >
               {platform}
@@ -531,15 +531,15 @@ export function AlternativeForm({
                 onClick={() => toggleReplaces(tool.id)}
                 className={`rounded-full px-3 py-1 text-sm transition-colors ${
                   formData.replacesIds.includes(tool.id)
-                    ? "bg-red-100 text-red-700 border border-red-300"
-                    : "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
+                    ? "bg-red-500/10 text-red-700 dark:text-red-400 border border-red-300"
+                    : "bg-muted text-muted-foreground border hover:bg-muted"
                 }`}
               >
                 {tool.name}
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-500">Select proprietary tools this alternative can replace</p>
+          <p className="text-xs text-muted-foreground">Select proprietary tools this alternative can replace</p>
         </div>
       )}
 
@@ -562,14 +562,14 @@ export function AlternativeForm({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-slate-500">Link to an existing project to sync data</p>
+        <p className="text-xs text-muted-foreground">Link to an existing project to sync data</p>
       </div>
 
       {/* Featured Toggle */}
-      <div className="flex items-center justify-between rounded-lg border border-slate-200 p-4">
+      <div className="flex items-center justify-between rounded-lg border p-4">
         <div>
           <Label htmlFor="isFeatured">Featured</Label>
-          <p className="text-xs text-slate-500">Show on the alternatives homepage</p>
+          <p className="text-xs text-muted-foreground">Show on the alternatives homepage</p>
         </div>
         <Switch
           id="isFeatured"
@@ -580,15 +580,15 @@ export function AlternativeForm({
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Changes saved!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Changes saved!</p>
         </div>
       )}
 

@@ -96,15 +96,15 @@ export default function EventColumnSettingsPage() {
       <div>
         <Link
           href="/admin/events"
-          className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700 mb-2"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
           Back to Events
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Table Column Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Table Column Settings</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Configure which columns appear in the public events table and their order
         </p>
       </div>
@@ -113,8 +113,8 @@ export default function EventColumnSettingsPage() {
         <div
           className={`rounded-lg border p-4 text-sm ${
             message.type === "success"
-              ? "bg-green-50 border-green-200 text-green-700"
-              : "bg-red-50 border-red-200 text-red-700"
+              ? "bg-green-500/10 border-green-200 text-green-700 dark:text-green-400"
+              : "bg-red-500/10 border-red-200 text-red-700 dark:text-red-400"
           }`}
         >
           {message.text}
@@ -123,23 +123,23 @@ export default function EventColumnSettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Column Configuration */}
-        <div className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-6 py-4">
-            <h2 className="text-lg font-semibold text-slate-900">Available Columns</h2>
-            <p className="text-sm text-slate-500 mt-1">
+        <div className="rounded-xl border bg-card">
+          <div className="border-b border px-6 py-4">
+            <h2 className="text-lg font-semibold text-foreground">Available Columns</h2>
+            <p className="text-sm text-muted-foreground mt-1">
               Toggle visibility and use arrows to reorder
             </p>
           </div>
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-border">
             {isLoading ? (
-              <div className="px-6 py-8 text-center text-sm text-slate-500">
+              <div className="px-6 py-8 text-center text-sm text-muted-foreground">
                 Loading...
               </div>
             ) : (
               columns.map((column, index) => (
                 <div
                   key={column.field}
-                  className="flex items-center justify-between px-6 py-3 hover:bg-slate-50"
+                  className="flex items-center justify-between px-6 py-3 hover:bg-muted/50"
                 >
                   <div className="flex items-center gap-3">
                     <Checkbox
@@ -150,7 +150,7 @@ export default function EventColumnSettingsPage() {
                     <label
                       htmlFor={column.field}
                       className={`text-sm font-medium cursor-pointer ${
-                        column.visible ? "text-slate-900" : "text-slate-400"
+                        column.visible ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >
                       {column.label}
@@ -160,7 +160,7 @@ export default function EventColumnSettingsPage() {
                     <button
                       onClick={() => moveColumn(index, "up")}
                       disabled={index === 0}
-                      className="p-1 text-slate-400 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 text-muted-foreground hover:text-muted-foreground disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Move up"
                     >
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -170,7 +170,7 @@ export default function EventColumnSettingsPage() {
                     <button
                       onClick={() => moveColumn(index, "down")}
                       disabled={index === columns.length - 1}
-                      className="p-1 text-slate-400 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1 text-muted-foreground hover:text-muted-foreground disabled:opacity-30 disabled:cursor-not-allowed"
                       title="Move down"
                     >
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -185,26 +185,26 @@ export default function EventColumnSettingsPage() {
         </div>
 
         {/* Preview */}
-        <div className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-6 py-4">
-            <h2 className="text-lg font-semibold text-slate-900">Preview</h2>
-            <p className="text-sm text-slate-500 mt-1">
+        <div className="rounded-xl border bg-card">
+          <div className="border-b border px-6 py-4">
+            <h2 className="text-lg font-semibold text-foreground">Preview</h2>
+            <p className="text-sm text-muted-foreground mt-1">
               How the table will appear on the public page
             </p>
           </div>
           <div className="p-6 overflow-x-auto">
             {visibleColumns.length === 0 ? (
-              <p className="text-sm text-slate-500 text-center py-4">
+              <p className="text-sm text-muted-foreground text-center py-4">
                 No columns selected. Enable at least one column.
               </p>
             ) : (
-              <table className="w-full border border-slate-200 rounded-lg overflow-hidden">
-                <thead className="bg-slate-50">
+              <table className="w-full border rounded-lg overflow-hidden">
+                <thead className="bg-muted/50">
                   <tr>
                     {visibleColumns.map((col) => (
                       <th
                         key={col.field}
-                        className="px-3 py-2 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200"
+                        className="px-3 py-2 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider border-b border"
                       >
                         {col.label}
                       </th>
@@ -216,17 +216,17 @@ export default function EventColumnSettingsPage() {
                     {visibleColumns.map((col) => (
                       <td
                         key={col.field}
-                        className="px-3 py-2 text-sm text-slate-600 border-b border-slate-200"
+                        className="px-3 py-2 text-sm text-muted-foreground border-b border"
                       >
                         {getSampleValue(col.field)}
                       </td>
                     ))}
                   </tr>
-                  <tr className="bg-slate-50/50">
+                  <tr className="bg-muted/50/50">
                     {visibleColumns.map((col) => (
                       <td
                         key={col.field}
-                        className="px-3 py-2 text-sm text-slate-600"
+                        className="px-3 py-2 text-sm text-muted-foreground"
                       >
                         {getSampleValue(col.field, 2)}
                       </td>

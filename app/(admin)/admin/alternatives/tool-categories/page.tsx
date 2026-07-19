@@ -51,19 +51,19 @@ export default async function AdminToolCategoriesPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <span className="text-slate-900">Tool Categories</span>
+        <span className="text-foreground">Tool Categories</span>
       </nav>
 
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Tool Categories</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Tool Categories</h1>
+          <p className="text-muted-foreground">
             Specific tool types within domains ({toolCategories.length} total)
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function AdminToolCategoriesPage() {
         <div key={domain.id} className="space-y-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">{domain.icon || "📂"}</span>
-            <h2 className="text-lg font-semibold text-slate-900">{domain.name}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{domain.name}</h2>
             <Badge variant="secondary" className="text-xs">
               {domain.mainCategory.icon} {domain.mainCategory.name}
             </Badge>
@@ -95,22 +95,22 @@ export default async function AdminToolCategoriesPage() {
                 <Card className="h-full transition-all hover:shadow-md hover:border-emerald-200">
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center text-xl">
+                      <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center text-xl">
                         {tc.icon || "🔧"}
                       </div>
                       <div>
                         <CardTitle className="text-base">{tc.name}</CardTitle>
-                        <p className="text-xs text-slate-500">/{tc.slug}</p>
+                        <p className="text-xs text-muted-foreground">/{tc.slug}</p>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
                     {tc.description && (
-                      <p className="text-sm text-slate-600 line-clamp-2 mb-2">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
                         {tc.description}
                       </p>
                     )}
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-muted-foreground">
                       {tc._count.alternatives} alternatives
                     </p>
                   </CardContent>
@@ -122,8 +122,8 @@ export default async function AdminToolCategoriesPage() {
       ))}
 
       {toolCategories.length === 0 && (
-        <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center">
-          <p className="text-slate-500">No tool categories yet</p>
+        <div className="rounded-lg border border-dashed border p-8 text-center">
+          <p className="text-muted-foreground">No tool categories yet</p>
           <Link href="/admin/alternatives/tool-categories/new">
             <Button variant="outline" className="mt-4">
               Add your first tool category

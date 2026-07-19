@@ -46,21 +46,21 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
         <div>
           <Link
             href="/admin/events/list"
-            className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700 mb-2"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
             Back to Events
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">Edit Event</h1>
-          <p className="mt-1 text-sm text-slate-500">{event.name}</p>
+          <h1 className="text-2xl font-bold text-foreground">Edit Event</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{event.name}</p>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href={`/events/${event.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted/50 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />

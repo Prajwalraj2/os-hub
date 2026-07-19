@@ -113,8 +113,8 @@ export default function AdminEventsListPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">All Events</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">All Events</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Manage events, conferences, and workshops
           </p>
         </div>
@@ -174,37 +174,37 @@ export default function AdminEventsListPage() {
       </div>
 
       {/* Events Table */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <table className="w-full">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-muted/50 border-b border">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Event
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Date
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-border">
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-6 py-8 text-center text-sm text-muted-foreground">
                   Loading...
                 </td>
               </tr>
             ) : events.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-6 py-8 text-center text-sm text-muted-foreground">
                   No events found.{" "}
                   <Link href="/admin/events/new" className="text-amber-600 hover:underline">
                     Add your first event
@@ -217,41 +217,41 @@ export default function AdminEventsListPage() {
                 const statusColor = getStatusColor(status);
 
                 return (
-                  <tr key={event.id} className="hover:bg-slate-50">
+                  <tr key={event.id} className="hover:bg-muted/50">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
                           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
                           </svg>
                         </div>
                         <div>
-                          <p className="font-medium text-slate-900">{event.name}</p>
+                          <p className="font-medium text-foreground">{event.name}</p>
                           {event.country && (
-                            <p className="text-sm text-slate-500">{event.country}</p>
+                            <p className="text-sm text-muted-foreground">{event.country}</p>
                           )}
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       {event.eventType ? (
-                        <span className="capitalize text-sm text-slate-700">
+                        <span className="capitalize text-sm text-foreground">
                           {event.eventType}
                         </span>
                       ) : (
-                        <span className="text-sm text-slate-400">—</span>
+                        <span className="text-sm text-muted-foreground">—</span>
                       )}
                     </td>
                     <td className="px-6 py-4">
                       {event.startDate ? (
-                        <span className="text-sm text-slate-700">
+                        <span className="text-sm text-foreground">
                           {formatEventDate(event.startDate)}
                           {event.endDate && event.endDate !== event.startDate && (
                             <> - {formatEventDate(event.endDate)}</>
                           )}
                         </span>
                       ) : (
-                        <span className="text-sm text-slate-400">TBD</span>
+                        <span className="text-sm text-muted-foreground">TBD</span>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -260,12 +260,12 @@ export default function AdminEventsListPage() {
                           {status.charAt(0).toUpperCase() + status.slice(1)}
                         </span>
                         {!event.isActive && (
-                          <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
+                          <span className="inline-flex items-center rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400">
                             Inactive
                           </span>
                         )}
                         {event.isFeatured && (
-                          <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                          <span className="inline-flex items-center rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
                             Featured
                           </span>
                         )}
@@ -276,7 +276,7 @@ export default function AdminEventsListPage() {
                         <Link
                           href={`/events/${event.slug}`}
                           target="_blank"
-                          className="text-slate-400 hover:text-slate-600 p-1"
+                          className="text-muted-foreground hover:text-muted-foreground p-1"
                           title="View on site"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -285,7 +285,7 @@ export default function AdminEventsListPage() {
                         </Link>
                         <Link
                           href={`/admin/events/${event.id}`}
-                          className="text-amber-600 hover:text-amber-700 p-1"
+                          className="text-amber-600 hover:text-amber-700 dark:text-amber-400 p-1"
                           title="Edit event"
                         >
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -309,8 +309,8 @@ export default function AdminEventsListPage() {
 
         {/* Pagination */}
         {pagination && pagination.totalPages > 1 && (
-          <div className="border-t border-slate-200 px-6 py-3 flex items-center justify-between">
-            <p className="text-sm text-slate-500">
+          <div className="border-t border px-6 py-3 flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
               Showing {(pagination.page - 1) * pagination.limit + 1} to{" "}
               {Math.min(pagination.page * pagination.limit, pagination.total)} of{" "}
               {pagination.total} events
@@ -324,7 +324,7 @@ export default function AdminEventsListPage() {
               >
                 Previous
               </Button>
-              <span className="text-sm text-slate-500">
+              <span className="text-sm text-muted-foreground">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
               <Button

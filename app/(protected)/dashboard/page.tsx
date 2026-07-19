@@ -330,10 +330,10 @@ export default async function DashboardPage() {
       {/* Welcome Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Welcome back, {firstName}! 👋
           </h1>
-          <p className="text-gray-600 mt-1">
+          <p className="mt-1 text-muted-foreground">
             Here&apos;s your open source journey at a glance.
           </p>
         </div>

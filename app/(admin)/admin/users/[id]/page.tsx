@@ -59,12 +59,12 @@ export default async function UserDetailsPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/users" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/users" className="hover:text-foreground">
           Users
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{user.name || user.email}</span>
+        <span className="text-foreground">{user.name || user.email}</span>
       </nav>
 
       {/* Header */}
@@ -76,32 +76,32 @@ export default async function UserDetailsPage({ params }: PageProps) {
             className="h-20 w-20 rounded-xl"
           />
         ) : (
-          <div className="h-20 w-20 rounded-xl bg-slate-200 flex items-center justify-center">
-            <span className="text-2xl text-slate-500">{user.name?.[0] || "?"}</span>
+          <div className="h-20 w-20 rounded-xl bg-muted flex items-center justify-center">
+            <span className="text-2xl text-muted-foreground">{user.name?.[0] || "?"}</span>
           </div>
         )}
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{user.name || "Unknown User"}</h1>
+          <h1 className="text-2xl font-bold text-foreground">{user.name || "Unknown User"}</h1>
           <div className="flex items-center gap-2 mt-1">
             {user.githubUsername && (
               <a
                 href={`https://github.com/${user.githubUsername}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-slate-500 hover:text-slate-700"
+                className="text-sm text-muted-foreground hover:text-foreground"
               >
                 @{user.githubUsername}
               </a>
             )}
             <Badge
               variant={user.role === "admin" ? "default" : "secondary"}
-              className={user.role === "admin" ? "bg-violet-100 text-violet-700 border-violet-200" : ""}
+              className={user.role === "admin" ? "bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-200" : ""}
             >
               {user.role}
             </Badge>
           </div>
           {user.githubBio && (
-            <p className="text-sm text-slate-600 mt-2">{user.githubBio}</p>
+            <p className="text-sm text-muted-foreground mt-2">{user.githubBio}</p>
           )}
         </div>
       </div>
@@ -174,8 +174,8 @@ export default async function UserDetailsPage({ params }: PageProps) {
           </div>
 
           {user.topLanguages && user.topLanguages.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-slate-200">
-              <p className="text-sm font-medium text-slate-700 mb-2">Top Languages</p>
+            <div className="mt-4 pt-4 border-t border">
+              <p className="text-sm font-medium text-foreground mb-2">Top Languages</p>
               <div className="flex flex-wrap gap-2">
                 {user.topLanguages.map((lang) => (
                   <Badge key={lang} variant="secondary">{lang}</Badge>
@@ -191,9 +191,9 @@ export default async function UserDetailsPage({ params }: PageProps) {
 
 function StatCard({ label, value }: { label: string; value: number | null }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="text-2xl font-bold text-slate-900">
+    <div className="rounded-lg border bg-card p-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-2xl font-bold text-foreground">
         {value !== null ? value.toLocaleString() : "—"}
       </p>
     </div>
@@ -203,8 +203,8 @@ function StatCard({ label, value }: { label: string; value: number | null }) {
 function InfoRow({ label, value, isLink }: { label: string; value: string; isLink?: boolean }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-sm text-slate-500">{label}</dt>
-      <dd className="text-sm font-medium text-slate-900">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium text-foreground">
         {isLink && value !== "Not set" ? (
           <a
             href={value.startsWith("http") ? value : `https://${value}`}

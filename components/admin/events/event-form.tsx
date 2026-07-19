@@ -184,14 +184,14 @@ export function EventForm({ event, mode }: EventFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-4 text-sm text-red-700 dark:text-red-400">
           {error}
         </div>
       )}
 
       {/* Basic Information */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Basic Information</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Basic Information</h2>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="name">Event Name *</Label>
@@ -213,7 +213,7 @@ export function EventForm({ event, mode }: EventFormProps) {
               placeholder="kubecon-na-2024"
               required
             />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               URL-friendly identifier. Will be used in /events/{formData.slug || "slug"}
             </p>
           </div>
@@ -265,8 +265,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Type & Category */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Type & Category</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Type & Category</h2>
         <div className="grid gap-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="grid gap-2">
@@ -322,8 +322,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Date & Time */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Date & Time</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Date & Time</h2>
         <div className="grid gap-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="grid gap-2">
@@ -402,8 +402,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Location */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Location</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Location</h2>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="format">Format</Label>
@@ -490,8 +490,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Registration & Pricing */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Registration & Pricing</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Registration & Pricing</h2>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="registrationUrl">Registration URL</Label>
@@ -538,8 +538,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Organizer */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Organizer</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Organizer</h2>
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="organizerName">Organizer Name</Label>
@@ -577,8 +577,8 @@ export function EventForm({ event, mode }: EventFormProps) {
       </div>
 
       {/* Visibility */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Visibility</h2>
+      <div className="rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Visibility</h2>
         <div className="space-y-4">
           <div className="flex items-center space-x-2">
             <Checkbox

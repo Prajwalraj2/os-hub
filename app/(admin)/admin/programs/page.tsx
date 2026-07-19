@@ -34,8 +34,8 @@ export default async function AdminProgramsPage() {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Programs</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Programs</h1>
+          <p className="text-muted-foreground">
             Manage open source programs ({programs.length} total)
           </p>
         </div>
@@ -53,7 +53,7 @@ export default async function AdminProgramsPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {programs.map((program) => (
           <Link key={program.id} href={`/admin/programs/${program.id}`}>
-            <Card className="h-full transition-all hover:shadow-md hover:border-slate-300">
+            <Card className="h-full transition-all hover:shadow-md hover:border">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
@@ -66,13 +66,13 @@ export default async function AdminProgramsPage() {
                     <div>
                       <CardTitle className="text-base">{program.name}</CardTitle>
                       {program.shortName && (
-                        <p className="text-xs text-slate-500">{program.shortName}</p>
+                        <p className="text-xs text-muted-foreground">{program.shortName}</p>
                       )}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     {program.isFeatured && (
-                      <Badge className="bg-amber-100 text-amber-700 border-amber-200">
+                      <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200">
                         Featured
                       </Badge>
                     )}
@@ -84,12 +84,12 @@ export default async function AdminProgramsPage() {
               </CardHeader>
               <CardContent>
                 {program.description && (
-                  <p className="text-sm text-slate-600 line-clamp-2 mb-3">
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                     {program.description}
                   </p>
                 )}
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-500">
+                  <span className="text-muted-foreground">
                     {program.projectCount} projects
                   </span>
                   <Badge variant="outline" className="text-xs">
@@ -102,8 +102,8 @@ export default async function AdminProgramsPage() {
         ))}
 
         {programs.length === 0 && (
-          <div className="col-span-full rounded-lg border border-dashed border-slate-300 p-8 text-center">
-            <p className="text-slate-500">No programs yet</p>
+          <div className="col-span-full rounded-lg border border-dashed border p-8 text-center">
+            <p className="text-muted-foreground">No programs yet</p>
             <Link href="/admin/programs/new">
               <Button variant="outline" className="mt-4">
                 Add your first program

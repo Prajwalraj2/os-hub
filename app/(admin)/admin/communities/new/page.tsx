@@ -89,20 +89,20 @@ export default function NewCommunityPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Add Community</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Add Community</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Add a new online community, forum, or group
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 p-4 text-red-700 text-sm">
+        <div className="rounded-lg bg-red-500/10 p-4 text-red-700 dark:text-red-400 text-sm">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6 rounded-lg border bg-white p-6">
+      <form onSubmit={handleSubmit} className="space-y-6 rounded-lg border bg-card p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="name">Community Name *</Label>
@@ -190,12 +190,12 @@ export default function NewCommunityPage() {
               value={formData.displayOrder}
               onChange={(e) => setFormData((prev) => ({ ...prev, displayOrder: parseInt(e.target.value) || 100 }))}
             />
-            <p className="text-xs text-gray-500">Lower numbers appear first</p>
+            <p className="text-xs text-muted-foreground">Lower numbers appear first</p>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div>
               <Label htmlFor="isActive">Active</Label>
-              <p className="text-xs text-gray-500">Show on public page</p>
+              <p className="text-xs text-muted-foreground">Show on public page</p>
             </div>
             <Switch
               id="isActive"

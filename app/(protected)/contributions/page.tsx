@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { ContributionChart } from "@/components/dashboard/contribution-chart";
 import Image from "next/image";
 import { 
   GitPullRequest, 
@@ -63,22 +64,22 @@ interface Pagination {
 const typeConfig: Record<string, { icon: typeof GitPullRequest; color: string; label: string }> = {
   pr_created: {
     icon: GitPullRequest,
-    color: "text-blue-500 bg-blue-50 border-blue-200",
+    color: "text-blue-500 bg-blue-500/10 border-blue-200",
     label: "PR Created",
   },
   pr_merged: {
     icon: GitMerge,
-    color: "text-purple-500 bg-purple-50 border-purple-200",
+    color: "text-purple-500 bg-purple-500/10 border-purple-200",
     label: "PR Merged",
   },
   issue_opened: {
     icon: CircleDot,
-    color: "text-green-500 bg-green-50 border-green-200",
+    color: "text-green-500 bg-green-500/10 border-green-200",
     label: "Issue Opened",
   },
   review: {
     icon: MessageSquare,
-    color: "text-amber-500 bg-amber-50 border-amber-200",
+    color: "text-amber-500 bg-amber-500/10 border-amber-200",
     label: "Code Review",
   },
 };
@@ -181,10 +182,10 @@ export default function ContributionsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Contributions
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Track your open source journey
           </p>
         </div>
@@ -206,54 +207,57 @@ export default function ContributionsPage() {
       {/* Stats Cards */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+          <div className="bg-card rounded-xl border p-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <TrendingUp className="h-4 w-4" />
               Total
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-2xl font-bold text-foreground">
               {stats.total}
             </div>
           </div>
           
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+          <div className="bg-card rounded-xl border p-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <GitPullRequest className="h-4 w-4 text-blue-500" />
               PRs Created
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-2xl font-bold text-foreground">
               {stats.byType.pr_created || 0}
             </div>
           </div>
           
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+          <div className="bg-card rounded-xl border p-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <GitMerge className="h-4 w-4 text-purple-500" />
               PRs Merged
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-2xl font-bold text-foreground">
               {stats.byType.pr_merged || 0}
             </div>
           </div>
           
-          <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+          <div className="bg-card rounded-xl border p-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
               <ArrowUpRight className="h-4 w-4 text-emerald-500" />
               External
             </div>
-            <div className="text-2xl font-bold text-gray-900">
+            <div className="text-2xl font-bold text-foreground">
               {contributions.filter(c => c.isExternal).length}
             </div>
           </div>
         </div>
       )}
 
+      {/* Contribution chart */}
+      {stats && stats.total > 0 && <ContributionChart byType={stats.byType} />}
+
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-card rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-gray-400" />
-            <span className="text-sm font-medium text-gray-700">Filter:</span>
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">Filter:</span>
           </div>
           
           {/* Type Filter */}
@@ -296,7 +300,7 @@ export default function ContributionsPage() {
       {loading ? (
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-gray-200 p-4 animate-pulse">
+            <div key={i} className="bg-card rounded-xl border p-4 animate-pulse">
               <div className="flex items-start gap-4">
                 <div className="h-10 w-10 bg-gray-200 rounded-full" />
                 <div className="flex-1">
@@ -308,12 +312,12 @@ export default function ContributionsPage() {
           ))}
         </div>
       ) : contributions.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <GitPullRequest className="h-8 w-8 text-gray-400" />
+        <div className="bg-card rounded-xl border p-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <GitPullRequest className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-1">No contributions yet</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <h3 className="font-semibold text-foreground mb-1">No contributions yet</h3>
+          <p className="text-sm text-muted-foreground mb-4">
             Sync your GitHub activity to see your contributions here
           </p>
           <Button onClick={syncContributions} disabled={syncing}>
@@ -329,11 +333,11 @@ export default function ContributionsPage() {
             <div key={date} className="mb-8">
               {/* Date Header */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="hidden md:flex h-12 w-12 items-center justify-center rounded-full bg-white border-2 border-gray-200 z-10">
-                  <Calendar className="h-5 w-5 text-gray-500" />
+                <div className="hidden md:flex h-12 w-12 items-center justify-center rounded-full bg-card border-2 border z-10">
+                  <Calendar className="h-5 w-5 text-muted-foreground" />
                 </div>
-                <div className="bg-gray-100 px-3 py-1.5 rounded-full">
-                  <span className="text-sm font-medium text-gray-700">
+                <div className="bg-muted px-3 py-1.5 rounded-full">
+                  <span className="text-sm font-medium text-foreground">
                     {formatRelativeDate(items[0].githubCreatedAt)}
                   </span>
                 </div>
@@ -348,7 +352,7 @@ export default function ContributionsPage() {
                   return (
                     <div
                       key={contrib.id}
-                      className="bg-white rounded-xl border border-gray-200 p-4 hover:border-gray-300 hover:shadow-sm transition-all group"
+                      className="bg-card rounded-xl border p-4 hover:border hover:shadow-sm transition-all group"
                     >
                       <div className="flex items-start gap-4">
                         {/* Type Icon */}
@@ -366,11 +370,11 @@ export default function ContributionsPage() {
                               href={contrib.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-medium text-gray-900 hover:text-blue-600 transition-colors line-clamp-2"
+                              className="font-medium text-foreground hover:text-blue-600 transition-colors line-clamp-2"
                             >
                               {contrib.title}
                             </a>
-                            <ExternalLink className="h-4 w-4 text-gray-400 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </div>
                           
                           {/* Repo Info */}
@@ -388,15 +392,15 @@ export default function ContributionsPage() {
                                 {contrib.repoOwner[0].toUpperCase()}
                               </div>
                             )}
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-muted-foreground">
                               {contrib.repoFullName}
                             </span>
-                            <span className="text-sm text-gray-400">
+                            <span className="text-sm text-muted-foreground">
                               #{contrib.number}
                             </span>
                             
                             {contrib.isExternal && (
-                              <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
+                              <Badge variant="outline" className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200">
                                 External
                               </Badge>
                             )}
@@ -425,7 +429,7 @@ export default function ContributionsPage() {
             Previous
           </Button>
           
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             Page {page} of {pagination.totalPages}
           </span>
           

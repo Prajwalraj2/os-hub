@@ -41,7 +41,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       rel="noopener noreferrer"
       className="group block"
     >
-      <div className="relative h-full rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-gray-300 hover:shadow-lg hover:-translate-y-1">
+      <div className="relative h-full rounded-xl border bg-card p-5 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5">
         {/* Header: Avatar + Name + Health */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -50,20 +50,20 @@ export function ProjectCard({ project }: ProjectCardProps) {
               <img
                 src={project.avatarUrl}
                 alt={project.owner}
-                className="h-10 w-10 shrink-0 rounded-lg bg-gray-100"
+                className="h-10 w-10 shrink-0 rounded-lg bg-muted"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 text-lg font-bold text-gray-500">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-lg font-bold text-muted-foreground">
                 {project.owner[0]?.toUpperCase()}
               </div>
             )}
 
             {/* Name and Owner */}
             <div className="min-w-0">
-              <h3 className="truncate font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+              <h3 className="truncate font-semibold text-card-foreground group-hover:text-primary transition-colors">
                 {project.name}
               </h3>
-              <p className="truncate text-sm text-gray-500">{project.owner}</p>
+              <p className="truncate text-sm text-muted-foreground">{project.owner}</p>
             </div>
           </div>
 
@@ -80,13 +80,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
         {/* Description */}
         {project.description && (
-          <p className="mt-3 text-sm text-gray-600 line-clamp-2">
+          <p className="mt-3 text-sm text-muted-foreground line-clamp-2">
             {project.description}
           </p>
         )}
 
         {/* Stats Row */}
-        <div className="mt-3 flex items-center gap-4 text-sm text-gray-500">
+        <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
           {/* Stars */}
           <span className="flex items-center gap-1" title={`${project.stars.toLocaleString()} stars`}>
             <svg className="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
@@ -97,7 +97,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
           {/* Forks */}
           <span className="flex items-center gap-1" title={`${project.forks.toLocaleString()} forks`}>
-            <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
             </svg>
             <span>{formatNumber(project.forks)}</span>
@@ -105,7 +105,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
           {/* Open Issues */}
           <span className="flex items-center gap-1" title={`${project.openIssues.toLocaleString()} open issues`}>
-            <svg className="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{formatNumber(project.openIssues)}</span>
@@ -134,7 +134,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* Good First Issues Badge */}
         {project.hasGoodFirstIssues && project.goodFirstIssueCount > 0 && (
           <div className="mt-3">
-            <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
               🎯 {project.goodFirstIssueCount} Good First Issue{project.goodFirstIssueCount > 1 ? 's' : ''}
             </span>
           </div>
@@ -158,7 +158,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               </span>
             ))}
             {project.programProjects.length > 3 && (
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-muted-foreground">
                 +{project.programProjects.length - 3} more
               </span>
             )}
@@ -171,13 +171,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
             {project.topics.slice(0, 4).map((topic) => (
               <span
                 key={topic}
-                className="rounded bg-blue-50 px-1.5 py-0.5 text-xs text-blue-600"
+                className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
               >
                 {topic}
               </span>
             ))}
             {project.topics.length > 4 && (
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-muted-foreground">
                 +{project.topics.length - 4}
               </span>
             )}
@@ -185,7 +185,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         )}
 
         {/* Footer: Last Activity + License */}
-        <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs text-gray-400">
+        <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
           <span title="Last pushed">
             Updated {formatRelativeTime(project.githubPushedAt)}
           </span>
@@ -203,30 +203,30 @@ export function ProjectCard({ project }: ProjectCardProps) {
 // Skeleton loading card
 export function ProjectCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5">
+    <div className="rounded-xl border bg-card p-5">
       <div className="flex items-start gap-3">
-        <div className="h-10 w-10 animate-pulse rounded-lg bg-gray-200" />
+        <div className="h-10 w-10 animate-pulse rounded-lg bg-muted" />
         <div className="flex-1 space-y-2">
-          <div className="h-5 w-32 animate-pulse rounded bg-gray-200" />
-          <div className="h-4 w-20 animate-pulse rounded bg-gray-200" />
+          <div className="h-5 w-32 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-20 animate-pulse rounded bg-muted" />
         </div>
-        <div className="h-5 w-8 animate-pulse rounded bg-gray-200" />
+        <div className="h-5 w-8 animate-pulse rounded bg-muted" />
       </div>
       <div className="mt-3 space-y-2">
-        <div className="h-4 w-full animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-3/4 animate-pulse rounded bg-gray-200" />
+        <div className="h-4 w-full animate-pulse rounded bg-muted" />
+        <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
       </div>
       <div className="mt-3 flex gap-4">
-        <div className="h-4 w-12 animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-12 animate-pulse rounded bg-gray-200" />
-        <div className="h-4 w-12 animate-pulse rounded bg-gray-200" />
+        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
       </div>
       <div className="mt-3">
-        <div className="h-6 w-20 animate-pulse rounded-md bg-gray-200" />
+        <div className="h-6 w-20 animate-pulse rounded-md bg-muted" />
       </div>
-      <div className="mt-4 flex justify-between border-t border-gray-100 pt-3">
-        <div className="h-3 w-24 animate-pulse rounded bg-gray-200" />
-        <div className="h-3 w-16 animate-pulse rounded bg-gray-200" />
+      <div className="mt-4 flex justify-between border-t pt-3">
+        <div className="h-3 w-24 animate-pulse rounded bg-muted" />
+        <div className="h-3 w-16 animate-pulse rounded bg-muted" />
       </div>
     </div>
   );

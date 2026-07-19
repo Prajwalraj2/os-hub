@@ -77,12 +77,12 @@ export default function AddProgramPage() {
   return (
     <div className="max-w-2xl">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/programs" className="hover:text-slate-700">
+      <nav className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/programs" className="hover:text-foreground">
           Programs
         </Link>
         <span>/</span>
-        <span className="text-slate-900">Add New</span>
+        <span className="text-foreground">Add New</span>
       </nav>
 
       <Card>
@@ -118,7 +118,7 @@ export default function AddProgramPage() {
                 required
                 disabled={loading}
               />
-              <p className="text-xs text-slate-500">URL-friendly identifier</p>
+              <p className="text-xs text-muted-foreground">URL-friendly identifier</p>
             </div>
 
             {/* Short Name */}
@@ -207,7 +207,7 @@ export default function AddProgramPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="isActive">Active</Label>
-                  <p className="text-xs text-slate-500">Show this program publicly</p>
+                  <p className="text-xs text-muted-foreground">Show this program publicly</p>
                 </div>
                 <Switch
                   id="isActive"
@@ -220,7 +220,7 @@ export default function AddProgramPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="isFeatured">Featured</Label>
-                  <p className="text-xs text-slate-500">Highlight on homepage</p>
+                  <p className="text-xs text-muted-foreground">Highlight on homepage</p>
                 </div>
                 <Switch
                   id="isFeatured"
@@ -233,8 +233,8 @@ export default function AddProgramPage() {
 
             {/* Error */}
             {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 p-4">
-                <p className="text-sm text-red-700">{error}</p>
+              <div className="rounded-lg bg-red-500/10 border border-red-200 p-4">
+                <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
               </div>
             )}
 

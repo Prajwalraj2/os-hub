@@ -122,7 +122,7 @@ export function ProjectProgramsManager({
           {linkedPrograms.map((link) => (
             <div
               key={link.id}
-              className="flex items-center justify-between rounded-lg border border-slate-200 p-3"
+              className="flex items-center justify-between rounded-lg border p-3"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -132,11 +132,11 @@ export function ProjectProgramsManager({
                   {link.program.shortName?.[0] || link.program.name[0]}
                 </div>
                 <div>
-                  <p className="font-medium text-slate-900">
+                  <p className="font-medium text-foreground">
                     {link.program.shortName || link.program.name}
                   </p>
                   {link.year && (
-                    <p className="text-xs text-slate-500">{link.year}</p>
+                    <p className="text-xs text-muted-foreground">{link.year}</p>
                   )}
                 </div>
               </div>
@@ -145,7 +145,7 @@ export function ProjectProgramsManager({
                 size="sm"
                 onClick={() => handleRemove(link.id)}
                 disabled={removing === link.id}
-                className="text-slate-400 hover:text-red-600"
+                className="text-muted-foreground hover:text-red-600"
               >
                 {removing === link.id ? (
                   <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -162,8 +162,8 @@ export function ProjectProgramsManager({
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center">
-          <p className="text-sm text-slate-500">
+        <div className="rounded-lg border border-dashed border p-4 text-center">
+          <p className="text-sm text-muted-foreground">
             No programs linked yet
           </p>
         </div>
@@ -171,8 +171,8 @@ export function ProjectProgramsManager({
 
       {/* Add New Link */}
       {unlinkedPrograms.length > 0 && (
-        <form onSubmit={handleAdd} className="space-y-3 pt-4 border-t border-slate-200">
-          <p className="text-sm font-medium text-slate-700">Link to a program</p>
+        <form onSubmit={handleAdd} className="space-y-3 pt-4 border-t border">
+          <p className="text-sm font-medium text-foreground">Link to a program</p>
           <div className="flex gap-2">
             <Select value={selectedProgram} onValueChange={setSelectedProgram}>
               <SelectTrigger className="flex-1">
@@ -206,14 +206,14 @@ export function ProjectProgramsManager({
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* No more programs */}
       {unlinkedPrograms.length === 0 && linkedPrograms.length > 0 && (
-        <p className="text-xs text-slate-500 text-center pt-4 border-t border-slate-200">
+        <p className="text-xs text-muted-foreground text-center pt-4 border-t border">
           All available programs are linked
         </p>
       )}

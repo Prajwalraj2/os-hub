@@ -62,12 +62,12 @@ function timeAgo(date: Date): string {
 }
 
 const healthColors: Record<string, string> = {
-  "A+": "bg-green-100 text-green-700",
-  "A": "bg-green-100 text-green-700",
-  "B": "bg-blue-100 text-blue-700",
-  "C": "bg-yellow-100 text-yellow-700",
-  "D": "bg-orange-100 text-orange-700",
-  "F": "bg-red-100 text-red-700",
+  "A+": "bg-green-500/10 text-green-700 dark:text-green-400",
+  "A": "bg-green-500/10 text-green-700 dark:text-green-400",
+  "B": "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+  "C": "bg-yellow-500/10 text-yellow-700",
+  "D": "bg-orange-500/10 text-orange-700 dark:text-orange-400",
+  "F": "bg-red-500/10 text-red-700 dark:text-red-400",
 };
 
 async function getBookmarks(userId: string): Promise<BookmarkedProject[]> {
@@ -114,11 +114,11 @@ export default async function BookmarksPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-3">
             <Bookmark className="h-7 w-7 text-purple-600" />
             Bookmarks
           </h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-muted-foreground mt-1">
             Projects you&apos;ve saved for later. {bookmarks.length > 0 && `(${bookmarks.length} saved)`}
           </p>
         </div>
@@ -135,13 +135,13 @@ export default async function BookmarksPage() {
         <Card className="border-0 shadow-sm">
           <CardContent className="py-16">
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="h-20 w-20 rounded-full bg-purple-50 flex items-center justify-center mb-6">
+              <div className="h-20 w-20 rounded-full bg-purple-500/10 flex items-center justify-center mb-6">
                 <Bookmark className="h-10 w-10 text-purple-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-foreground mb-2">
                 No bookmarks yet
               </h3>
-              <p className="text-gray-500 max-w-md mb-6">
+              <p className="text-muted-foreground max-w-md mb-6">
                 Save projects you&apos;re interested in contributing to. 
                 Bookmarked projects will appear here for quick access.
               </p>
@@ -165,7 +165,7 @@ export default async function BookmarksPage() {
                 <div className="p-4">
                   {/* Project Header */}
                   <div className="flex items-start gap-3">
-                    <div className="h-12 w-12 rounded-lg overflow-hidden bg-gray-100 shrink-0">
+                    <div className="h-12 w-12 rounded-lg overflow-hidden bg-muted shrink-0">
                       {bookmark.project.avatarUrl ? (
                         <Image
                           src={bookmark.project.avatarUrl}
@@ -175,7 +175,7 @@ export default async function BookmarksPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="h-full w-full flex items-center justify-center text-gray-500 font-bold text-lg">
+                        <div className="h-full w-full flex items-center justify-center text-muted-foreground font-bold text-lg">
                           {bookmark.project.name[0].toUpperCase()}
                         </div>
                       )}
@@ -185,11 +185,11 @@ export default async function BookmarksPage() {
                         href={`https://github.com/${bookmark.project.fullName}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-1"
+                        className="font-semibold text-foreground hover:text-blue-600 transition-colors line-clamp-1"
                       >
                         {bookmark.project.fullName}
                       </Link>
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mt-0.5">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mt-0.5">
                         <span className="flex items-center gap-1">
                           <Star className="h-3.5 w-3.5" />
                           {formatNumber(bookmark.project.stars)}
@@ -211,7 +211,7 @@ export default async function BookmarksPage() {
 
                   {/* Description */}
                   {bookmark.project.description && (
-                    <p className="text-sm text-gray-600 mt-3 line-clamp-2">
+                    <p className="text-sm text-muted-foreground mt-3 line-clamp-2">
                       {bookmark.project.description}
                     </p>
                   )}
@@ -219,25 +219,25 @@ export default async function BookmarksPage() {
                   {/* Tags */}
                   <div className="flex items-center gap-2 mt-3 flex-wrap">
                     {bookmark.project.isArchived && (
-                      <Badge variant="secondary" className="bg-gray-100 text-gray-600 text-xs">
+                      <Badge variant="secondary" className="bg-muted text-muted-foreground text-xs">
                         Archived
                       </Badge>
                     )}
                     {bookmark.project.hasGoodFirstIssues && (
-                      <Badge variant="secondary" className="bg-green-100 text-green-700 text-xs">
+                      <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400 text-xs">
                         {bookmark.project.goodFirstIssueCount} good first issues
                       </Badge>
                     )}
                     {bookmark.project.healthGrade && (
-                      <Badge className={`text-xs ${healthColors[bookmark.project.healthGrade] || "bg-gray-100 text-gray-700"}`}>
+                      <Badge className={`text-xs ${healthColors[bookmark.project.healthGrade] || "bg-muted text-foreground"}`}>
                         Health: {bookmark.project.healthGrade}
                       </Badge>
                     )}
                   </div>
 
                   {/* Footer */}
-                  <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
-                    <div className="flex items-center gap-1 text-xs text-gray-400">
+                  <div className="flex items-center justify-between mt-4 pt-3 border-t border">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Calendar className="h-3 w-3" />
                       <span>Saved {timeAgo(bookmark.createdAt)}</span>
                     </div>
@@ -245,7 +245,7 @@ export default async function BookmarksPage() {
                       href={`https://github.com/${bookmark.project.fullName}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1"
+                      className="text-blue-600 hover:text-blue-700 dark:text-blue-400 text-xs font-medium flex items-center gap-1"
                     >
                       View on GitHub
                       <ExternalLink className="h-3 w-3" />

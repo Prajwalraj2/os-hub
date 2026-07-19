@@ -42,8 +42,8 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-500">
-            <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+          <div className="text-center py-8 text-muted-foreground">
+            <Calendar className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
             <p className="font-medium">No upcoming deadlines</p>
             <p className="text-sm mt-1">Check back later for program applications</p>
             <Button variant="outline" size="sm" className="mt-4" asChild>
@@ -56,11 +56,11 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
   }
 
   const getUrgencyColor = (daysLeft: number | null) => {
-    if (daysLeft === null) return "bg-gray-100 text-gray-700";
-    if (daysLeft <= 3) return "bg-red-100 text-red-700";
-    if (daysLeft <= 7) return "bg-orange-100 text-orange-700";
-    if (daysLeft <= 14) return "bg-yellow-100 text-yellow-700";
-    return "bg-green-100 text-green-700";
+    if (daysLeft === null) return "bg-muted text-foreground";
+    if (daysLeft <= 3) return "bg-red-500/10 text-red-700 dark:text-red-400";
+    if (daysLeft <= 7) return "bg-orange-500/10 text-orange-700 dark:text-orange-400";
+    if (daysLeft <= 14) return "bg-yellow-500/10 text-yellow-700";
+    return "bg-green-500/10 text-green-700 dark:text-green-400";
   };
 
   return (
@@ -72,7 +72,7 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
             Upcoming Deadlines
           </CardTitle>
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/programs" className="text-blue-600 hover:text-blue-700">
+            <Link href="/programs" className="text-blue-600 hover:text-blue-700 dark:text-blue-400">
               View all
             </Link>
           </Button>
@@ -85,7 +85,7 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
             href={`/programs/${deadline.slug}`}
             className="block"
           >
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors group">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors group">
               {/* Program Logo */}
               <div 
                 className="h-10 w-10 rounded-lg flex items-center justify-center text-white font-bold text-sm shrink-0"
@@ -97,17 +97,17 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
               {/* Program Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="font-medium text-gray-900 truncate">
+                  <p className="font-medium text-foreground truncate">
                     {deadline.shortName || deadline.name}
                   </p>
                   {deadline.isPaid && (
-                    <Badge variant="secondary" className="bg-green-100 text-green-700 text-xs">
+                    <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400 text-xs">
                       <DollarSign className="h-3 w-3 mr-0.5" />
                       Paid
                     </Badge>
                   )}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                   <Clock className="h-3 w-3" />
                   {deadline.applicationCloseDate && (
                     <span>
@@ -130,7 +130,7 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
                 ) : "TBD"}
               </Badge>
               
-              <ExternalLink className="h-4 w-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </Link>
         ))}

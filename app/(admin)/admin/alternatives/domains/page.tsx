@@ -49,19 +49,19 @@ export default async function AdminDomainsPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/alternatives" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/alternatives" className="hover:text-foreground">
           Alternatives
         </Link>
         <span>/</span>
-        <span className="text-slate-900">Domains</span>
+        <span className="text-foreground">Domains</span>
       </nav>
 
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Domains</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Domains</h1>
+          <p className="text-muted-foreground">
             Sub-categories under main categories ({domains.length} total)
           </p>
         </div>
@@ -80,7 +80,7 @@ export default async function AdminDomainsPage() {
         <div key={category.id} className="space-y-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">{category.icon || "📁"}</span>
-            <h2 className="text-lg font-semibold text-slate-900">{category.name}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{category.name}</h2>
             <Badge variant="secondary">{categoryDomains.length}</Badge>
           </div>
 
@@ -91,23 +91,23 @@ export default async function AdminDomainsPage() {
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center text-xl">
+                        <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-500/10 to-teal-500/10 flex items-center justify-center text-xl">
                           {domain.icon || "📂"}
                         </div>
                         <div>
                           <CardTitle className="text-base">{domain.name}</CardTitle>
-                          <p className="text-xs text-slate-500">/{domain.slug}</p>
+                          <p className="text-xs text-muted-foreground">/{domain.slug}</p>
                         </div>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
                     {domain.description && (
-                      <p className="text-sm text-slate-600 line-clamp-2 mb-3">
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
                         {domain.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-3 text-sm text-slate-500">
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <span>{domain._count.toolCategories} tool categories</span>
                       <span>•</span>
                       <span>{domain._count.alternatives} alternatives</span>
@@ -121,8 +121,8 @@ export default async function AdminDomainsPage() {
       ))}
 
       {domains.length === 0 && (
-        <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center">
-          <p className="text-slate-500">No domains yet</p>
+        <div className="rounded-lg border border-dashed border p-8 text-center">
+          <p className="text-muted-foreground">No domains yet</p>
           <Link href="/admin/alternatives/domains/new">
             <Button variant="outline" className="mt-4">
               Add your first domain
