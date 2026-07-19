@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProjectsTable } from "@/components/admin/projects/projects-table";
+import { buildCategoryOptions } from "@/lib/services/category";
 
 interface PageProps {
   searchParams: Promise<{
@@ -63,7 +64,7 @@ async function getProjects(params: Awaited<PageProps["searchParams"]>) {
   const sortOrder = params.order || "desc";
   orderBy[sortField] = sortOrder;
 
-  const [projects, totalCount, languages] = await Promise.all([
+  const [projects, totalCount, languages, categories] = await Promise.all([
     prisma.project.findMany({
       where,
       orderBy,
@@ -88,6 +89,8 @@ async function getProjects(params: Awaited<PageProps["searchParams"]>) {
         syncTier: true,
         lastSyncedAt: true,
         createdAt: true,
+        categoryId: true,
+        category: { select: { id: true, name: true } },
         _count: {
           select: { bookmarks: true, programProjects: true },
         },
@@ -101,6 +104,11 @@ async function getProjects(params: Awaited<PageProps["searchParams"]>) {
       orderBy: { _count: { language: "desc" } },
       where: { language: { not: null } },
     }),
+    // Whole category tree (flat) for the inline Field picker
+    prisma.category.findMany({
+      select: { id: true, name: true, parentId: true },
+      orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    }),
   ]);
 
   return {
@@ -113,6 +121,7 @@ async function getProjects(params: Awaited<PageProps["searchParams"]>) {
     totalPages: Math.ceil(totalCount / limit),
     currentPage: page,
     languages: languages.map((l) => l.language).filter(Boolean) as string[],
+    categoryOptions: buildCategoryOptions(categories),
   };
 }
 
@@ -125,8 +134,8 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Projects</h1>
-          <p className="text-slate-500">
+          <h1 className="text-2xl font-bold text-foreground">Projects</h1>
+          <p className="text-muted-foreground">
             Manage open source projects ({data.totalCount} total)
           </p>
         </div>
@@ -175,6 +184,7 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
             totalPages={data.totalPages}
             currentPage={data.currentPage}
             languages={data.languages}
+            categoryOptions={data.categoryOptions}
             searchParams={params}
           />
         </CardContent>
@@ -185,9 +195,9 @@ export default async function AdminProjectsPage({ searchParams }: PageProps) {
 
 function MiniStatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="text-2xl font-bold text-slate-900">{value}</p>
+    <div className="rounded-lg border bg-card p-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-2xl font-bold text-foreground">{value}</p>
     </div>
   );
 }

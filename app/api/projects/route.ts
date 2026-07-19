@@ -14,19 +14,26 @@
  * - programSlug: Filter by program participation (e.g., "gsoc", "hacktoberfest")
  * - healthGrade: Filter by health grade (e.g., "A+", "A", "B")
  * - topic: Filter by topic (e.g., "react", "machine-learning")
+ * - categoryId: Filter by Field/category. By default this includes the whole
+ *     SUBTREE of that category (the node + all its descendants). Pair with
+ *     groupOnly=true to restrict to projects tagged directly at that node.
+ * - groupOnly: "true" to only match the exact categoryId (no descendants)
  * - sort: "stars" | "updated" | "created" | "name" | "health" (default: "stars")
  * - order: "asc" | "desc" (default: "desc")
  * - page: Page number (default: 1)
  * - limit: Results per page (default: 20, max: 100)
- * 
+ *
  * Example:
  *   GET /api/projects?language=TypeScript&minStars=1000&hasGoodFirstIssues=true
  *   GET /api/projects?programSlug=gsoc&language=Python
+ *   GET /api/projects?categoryId=<webdev-id>            (whole Web Dev subtree)
+ *   GET /api/projects?categoryId=<webdev-id>&groupOnly=true  (tagged at Web Dev only)
  */
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+import { getSubtreeCategoryIds } from "@/lib/services/category";
 
 export async function GET(request: Request) {
   try {
@@ -40,6 +47,8 @@ export async function GET(request: Request) {
     const programSlug = searchParams.get("programSlug");
     const healthGrade = searchParams.get("healthGrade");
     const topic = searchParams.get("topic");
+    const categoryId = searchParams.get("categoryId");
+    const groupOnly = searchParams.get("groupOnly");
     const search = searchParams.get("search");
     const sort = searchParams.get("sort") || "stars";
     const order = searchParams.get("order") || "desc";
@@ -91,7 +100,21 @@ export async function GET(request: Request) {
     if (hasGoodFirstIssues === "true") {
       where.hasGoodFirstIssues = true;
     }
-    
+
+    // Category (Field) filter
+    // Default: match the whole subtree (node + descendants) via ancestorIds.
+    // groupOnly=true: match only projects tagged directly at this node.
+    if (categoryId) {
+      if (groupOnly === "true") {
+        where.categoryId = categoryId;
+      } else {
+        const subtreeIds = await getSubtreeCategoryIds(categoryId);
+        // subtreeIds always includes the node itself; empty only if the id
+        // doesn't exist — in which case nothing should match.
+        where.categoryId = { in: subtreeIds.length ? subtreeIds : [categoryId] };
+      }
+    }
+
     // Search filter (searches name, description, owner)
     if (search) {
       where.OR = [
@@ -158,6 +181,15 @@ export async function GET(request: Request) {
           healthGrade: true,
           githubPushedAt: true,
           lastSyncedAt: true,
+          // Field / category this project is tagged into (for the card tag)
+          category: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              icon: true,
+            },
+          },
           // Include program participation info
           programProjects: {
             select: {
@@ -208,6 +240,8 @@ export async function GET(request: Request) {
         programSlug,
         healthGrade,
         topic,
+        categoryId,
+        groupOnly: groupOnly === "true",
         search,
         sort,
         order,

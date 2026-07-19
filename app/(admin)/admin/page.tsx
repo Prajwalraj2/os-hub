@@ -97,8 +97,8 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-muted-foreground">
           Overview of your open source hub statistics
         </p>
       </div>
@@ -190,16 +190,16 @@ export default async function AdminDashboardPage() {
               {stats.topLanguages.map((lang, index) => (
                 <div key={lang.language} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-600">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground">
                       {index + 1}
                     </span>
-                    <span className="font-medium text-slate-700">{lang.language}</span>
+                    <span className="font-medium text-foreground">{lang.language}</span>
                   </div>
-                  <span className="text-sm text-slate-500">{lang.count} projects</span>
+                  <span className="text-sm text-muted-foreground">{lang.count} projects</span>
                 </div>
               ))}
               {stats.topLanguages.length === 0 && (
-                <p className="text-sm text-slate-500">No language data available</p>
+                <p className="text-sm text-muted-foreground">No language data available</p>
               )}
             </div>
           </CardContent>
@@ -258,7 +258,7 @@ export default async function AdminDashboardPage() {
 
       {/* Alerts / Warnings */}
       {stats.projectsNeverSynced > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <div className="rounded-lg border border-amber-200 bg-amber-500/10 p-4">
           <div className="flex items-start gap-3">
             <svg className="h-5 w-5 text-amber-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
@@ -267,7 +267,7 @@ export default async function AdminDashboardPage() {
               <p className="font-medium text-amber-800">
                 {stats.projectsNeverSynced} projects have never been synced
               </p>
-              <p className="text-sm text-amber-700 mt-1">
+              <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
                 Visit the <Link href="/admin/sync" className="underline hover:no-underline">Sync page</Link> to update project data from GitHub.
               </p>
             </div>
@@ -293,17 +293,17 @@ interface StatsCardProps {
 
 function StatsCard({ title, value, description, icon, href, color }: StatsCardProps) {
   const colorClasses = {
-    violet: "bg-violet-50 text-violet-600",
-    amber: "bg-amber-50 text-amber-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    sky: "bg-sky-50 text-sky-600",
+    violet: "bg-violet-500/10 text-violet-600",
+    amber: "bg-amber-500/10 text-amber-600",
+    emerald: "bg-emerald-500/10 text-emerald-600",
+    sky: "bg-sky-500/10 text-sky-600",
   };
 
   return (
     <Link href={href}>
-      <Card className="transition-all hover:shadow-md hover:border-slate-300">
+      <Card className="transition-all hover:shadow-md hover:border">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-600">
+          <CardTitle className="text-sm font-medium text-muted-foreground">
             {title}
           </CardTitle>
           <div className={`rounded-lg p-2 ${colorClasses[color]}`}>
@@ -311,8 +311,8 @@ function StatsCard({ title, value, description, icon, href, color }: StatsCardPr
           </div>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-bold text-slate-900">{value.toLocaleString()}</div>
-          <p className="text-xs text-slate-500 mt-1">{description}</p>
+          <div className="text-3xl font-bold text-foreground">{value.toLocaleString()}</div>
+          <p className="text-xs text-muted-foreground mt-1">{description}</p>
         </CardContent>
       </Card>
     </Link>
@@ -339,14 +339,14 @@ function HealthBar({ grade, count, total }: HealthBarProps) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="w-8 text-sm font-semibold text-slate-700">{grade}</span>
-      <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+      <span className="w-8 text-sm font-semibold text-foreground">{grade}</span>
+      <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
         <div
-          className={`h-full ${gradeColors[grade] || "bg-slate-400"} transition-all`}
+          className={`h-full ${gradeColors[grade] || "bg-muted-foreground"} transition-all`}
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <span className="w-12 text-right text-sm text-slate-500">{count}</span>
+      <span className="w-12 text-right text-sm text-muted-foreground">{count}</span>
     </div>
   );
 }
@@ -361,10 +361,10 @@ function QuickActionButton({ href, icon, label }: QuickActionButtonProps) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 transition-all hover:border-violet-300 hover:bg-violet-50 hover:shadow-sm"
+      className="flex items-center gap-3 rounded-lg border bg-card p-3 transition-all hover:border-violet-300 hover:bg-violet-500/10 hover:shadow-sm"
     >
-      <span className="text-slate-500">{icon}</span>
-      <span className="text-sm font-medium text-slate-700">{label}</span>
+      <span className="text-muted-foreground">{icon}</span>
+      <span className="text-sm font-medium text-foreground">{label}</span>
     </Link>
   );
 }

@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { ProjectEditForm } from "@/components/admin/projects/project-edit-form";
 import { ProjectProgramsManager } from "@/components/admin/projects/project-programs-manager";
 import { ProjectActions } from "@/components/admin/projects/project-actions";
+import { CategoryPicker } from "@/components/admin/projects/category-picker";
+import { buildCategoryOptions } from "@/lib/services/category";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -54,7 +56,13 @@ async function getProject(id: string) {
     orderBy: { name: "asc" },
   });
 
-  return { project, programs };
+  // Whole category tree (flat) for the Field picker
+  const categories = await prisma.category.findMany({
+    select: { id: true, name: true, parentId: true },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+  });
+
+  return { project, programs, categoryOptions: buildCategoryOptions(categories) };
 }
 
 export default async function EditProjectPage({ params }: PageProps) {
@@ -65,17 +73,17 @@ export default async function EditProjectPage({ params }: PageProps) {
     notFound();
   }
 
-  const { project, programs } = data;
+  const { project, programs, categoryOptions } = data;
 
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/admin/projects" className="hover:text-slate-700">
+      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/admin/projects" className="hover:text-foreground">
           Projects
         </Link>
         <span>/</span>
-        <span className="text-slate-900">{project.fullName}</span>
+        <span className="text-foreground">{project.fullName}</span>
       </nav>
 
       {/* Header */}
@@ -88,16 +96,16 @@ export default async function EditProjectPage({ params }: PageProps) {
               className="h-16 w-16 rounded-xl"
             />
           ) : (
-            <div className="h-16 w-16 rounded-xl bg-slate-200" />
+            <div className="h-16 w-16 rounded-xl bg-muted" />
           )}
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{project.fullName}</h1>
+            <h1 className="text-2xl font-bold text-foreground">{project.fullName}</h1>
             <div className="flex items-center gap-2 mt-1">
               {project.language && (
                 <Badge variant="secondary">{project.language}</Badge>
               )}
               {project.isArchived && (
-                <Badge variant="secondary" className="bg-slate-100">Archived</Badge>
+                <Badge variant="secondary" className="bg-muted">Archived</Badge>
               )}
               {project.healthGrade && (
                 <Badge
@@ -126,6 +134,24 @@ export default async function EditProjectPage({ params }: PageProps) {
         <StatCard label="Good First Issues" value={project.goodFirstIssueCount} icon="✨" />
         <StatCard label="Bookmarks" value={project._count.bookmarks} icon="🔖" />
       </div>
+
+      {/* Field / Category */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Field / Category</CardTitle>
+          <CardDescription>
+            Which field this project belongs to. Drives field-based discovery on
+            the Projects explorer. Changes save automatically.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CategoryPicker
+            projectId={project.id}
+            currentCategoryId={project.categoryId}
+            categories={categoryOptions}
+          />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Edit Form */}
@@ -198,12 +224,12 @@ export default async function EditProjectPage({ params }: PageProps) {
 
 function StatCard({ label, value, icon }: { label: string; value: number; icon: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
+    <div className="rounded-lg border bg-card p-4">
       <div className="flex items-center gap-2">
         <span className="text-lg">{icon}</span>
-        <span className="text-sm text-slate-500">{label}</span>
+        <span className="text-sm text-muted-foreground">{label}</span>
       </div>
-      <p className="text-2xl font-bold text-slate-900 mt-1">{value.toLocaleString()}</p>
+      <p className="text-2xl font-bold text-foreground mt-1">{value.toLocaleString()}</p>
     </div>
   );
 }
@@ -211,22 +237,22 @@ function StatCard({ label, value, icon }: { label: string; value: number; icon: 
 function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-slate-500">{label}</dt>
-      <dd className="mt-1 text-sm text-slate-900">{value}</dd>
+      <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm text-foreground">{value}</dd>
     </div>
   );
 }
 
 function getHealthColor(grade: string): string {
   const colors: Record<string, string> = {
-    "A+": "border-emerald-300 text-emerald-700",
-    "A": "border-green-300 text-green-700",
+    "A+": "border-emerald-300 text-emerald-700 dark:text-emerald-400",
+    "A": "border-green-300 text-green-700 dark:text-green-400",
     "B": "border-lime-300 text-lime-700",
     "C": "border-yellow-300 text-yellow-700",
-    "D": "border-orange-300 text-orange-700",
-    "F": "border-red-300 text-red-700",
+    "D": "border-orange-300 text-orange-700 dark:text-orange-400",
+    "F": "border-red-300 text-red-700 dark:text-red-400",
   };
-  return colors[grade] || "border-slate-300 text-slate-700";
+  return colors[grade] || "border text-foreground";
 }
 
 

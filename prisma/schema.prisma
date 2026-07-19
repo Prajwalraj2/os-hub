@@ -72,6 +72,10 @@ model User {
   accounts      Account[]
   sessions      Session[]
   bookmarks     Bookmark[]               // User's bookmarked projects
+  contributions Contribution[]           // User's GitHub contributions
+  programTracking UserProgramTracking[]  // Programs user is tracking
+  notifications Notification[]           // User's notifications
+  notificationPreference NotificationPreference? // Notification settings
   
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -192,6 +196,11 @@ model Project {
   issues          Issue[]             // Good first issues for this project
   bookmarks       Bookmark[]          // Users who bookmarked this project
   programProjects ProgramProject[]    // Programs this project participates in (GSoC, etc.)
+  alternative     Alternative?        // If this project is an open source alternative tool
+
+  // Field / tool-group this project belongs to (admin-curated, one per project)
+  categoryId      String?
+  category        Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   // Indexes for fast queries
   @@index([language])
@@ -200,6 +209,51 @@ model Project {
   @@index([hasGoodFirstIssues])
   @@index([syncTier])
   @@index([lastSyncedAt])
+  @@index([categoryId])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CATEGORY - Self-referential "Field" tree for Projects
+// ═══════════════════════════════════════════════════════════════
+// Models field-based discovery at ARBITRARY depth:
+//   Super-category (root, parentId = null)   e.g. "Tech"
+//     └─ Field                                e.g. "Web Development"
+//         └─ Tool group                       e.g. "API Tools"
+//             └─ ...nested to any depth
+// A field with no sub-groups is simply a leaf (no children).
+// Projects are tagged manually by admins — one Category per Project.
+//
+// `ancestorIds` is a MATERIALIZED PATH: [self, parent, ..., root].
+// It lets us fetch a whole subtree with one plain query instead of a
+// recursive walk: "all projects under Web Dev" = the Categories whose
+// ancestorIds contains the Web Dev id, then those Categories' projects.
+// (The Category table is small, so this stays cheap without a GIN index.)
+
+model Category {
+  id           String     @id @default(cuid())
+  slug         String     @unique   // "tech", "web-development", "api-tools"
+  name         String               // "Tech", "Web Development", "API Tools"
+  icon         String?              // Emoji "🌐" or Lucide icon name "globe" (optional)
+  description  String?              // Brief description of this field / group
+
+  // Self-referential tree
+  parentId     String?              // null = super-category (root node)
+  parent       Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[] @relation("CategoryTree")
+
+  // Materialized path: [self, ...all ancestors] — powers subtree queries
+  ancestorIds  String[]
+
+  displayOrder Int        @default(100)
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Projects tagged into this category (one-to-many; single category per project)
+  projects     Project[]
+
+  @@index([parentId])
+  @@index([displayOrder])
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -551,6 +605,9 @@ model Program {
   // e.g., TensorFlow participates in GSoC
   programProjects ProgramProject[]
   
+  // Users tracking this program
+  userTracking    UserProgramTracking[]
+  
   // ═══════════════════════════════════════════════════════════════
   // INDEXES
   // ═══════════════════════════════════════════════════════════════
@@ -598,4 +655,687 @@ model ProgramProject {
   @@index([programId])
   @@index([projectId])
   @@index([year])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONTRIBUTION - User's GitHub contribution history
+// ═══════════════════════════════════════════════════════════════
+// Tracks user's contributions (PRs, issues, reviews) for timeline view.
+// Fetched from GitHub API and cached locally.
+
+model Contribution {
+  id            String   @id @default(cuid())
+  
+  // Link to user
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // CONTRIBUTION DETAILS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Type of contribution
+  // "pr_created"    - Opened a pull request
+  // "pr_merged"     - PR was merged
+  // "issue_opened"  - Opened an issue
+  // "issue_closed"  - Closed an issue (as author)
+  // "review"        - Reviewed a PR
+  // "comment"       - Commented on issue/PR
+  type          String
+  
+  // Content
+  title         String                    // PR/Issue title
+  body          String?   @db.Text        // Description (optional)
+  url           String                    // Link to GitHub
+  
+  // GitHub identifiers
+  githubId      BigInt?   @unique         // GitHub's ID for this item
+  number        Int?                      // PR/Issue number (#1234)
+  
+  // Repository info
+  repoFullName  String                    // "vercel/next.js"
+  repoOwner     String                    // "vercel"
+  repoName      String                    // "next.js"
+  repoAvatarUrl String?                   // Repo owner avatar
+  
+  // Status
+  state         String?                   // "open", "closed", "merged"
+  
+  // Is this an external contribution (to other people's repos)?
+  isExternal    Boolean   @default(false)
+  
+  // Timestamps
+  githubCreatedAt DateTime              // When contribution was made on GitHub
+  createdAt       DateTime @default(now())
+  
+  // Indexes
+  @@index([userId])
+  @@index([type])
+  @@index([repoFullName])
+  @@index([githubCreatedAt])
+  @@index([isExternal])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// USER PROGRAM TRACKING - Track programs user is interested in
+// ═══════════════════════════════════════════════════════════════
+// Allows users to track programs they're interested in, with
+// status updates and reminder settings.
+
+model UserProgramTracking {
+  id            String   @id @default(cuid())
+  
+  // Link to user
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Link to program
+  programId     String
+  program       Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TRACKING STATUS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // User's status with this program
+  // "interested"  - Just tracking, hasn't decided
+  // "preparing"   - Actively preparing application
+  // "applied"     - Application submitted
+  // "accepted"    - Accepted into the program!
+  // "rejected"    - Application rejected
+  // "withdrawn"   - User withdrew application
+  // "completed"   - Completed the program
+  status        String   @default("interested")
+  
+  // User's notes about this program
+  notes         String?  @db.Text
+  
+  // ═══════════════════════════════════════════════════════════════
+  // REMINDER SETTINGS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Days before deadline to remind (e.g., [7, 3, 1] = 7, 3, 1 days before)
+  reminderDays  Int[]    @default([7, 3, 1])
+  
+  // Has reminder been sent for each threshold?
+  // Prevents duplicate reminders
+  remindersSent Int[]    @default([])
+  
+  // Enable/disable reminders for this specific program
+  remindersEnabled Boolean @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // APPLICATION TRACKING
+  // ═══════════════════════════════════════════════════════════════
+  
+  // When user applied (if they did)
+  appliedAt         DateTime?
+  
+  // Link to their proposal/application (if they want to store it)
+  applicationUrl    String?
+  
+  // Result date
+  resultReceivedAt  DateTime?
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // User can only track a program once
+  @@unique([userId, programId])
+  @@index([userId])
+  @@index([programId])
+  @@index([status])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATION - User notifications
+// ═══════════════════════════════════════════════════════════════
+// Stores in-app notifications for users.
+// Examples: new issues in bookmarked projects, deadline reminders, etc.
+
+model Notification {
+  id          String   @id @default(cuid())
+  
+  // Link to user
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // NOTIFICATION CONTENT
+  // ═══════════════════════════════════════════════════════════════
+  
+  // Type of notification
+  // "new_issue"           - New good first issue in bookmarked project
+  // "deadline_reminder"   - Program deadline approaching
+  // "pr_merged"           - User's PR was merged
+  // "contribution_streak" - Streak milestone reached
+  // "program_status"      - Program status changed (applications open, etc.)
+  // "system"              - System announcement
+  // "welcome"             - Welcome message for new users
+  type        String
+  
+  // Content
+  title       String                    // Short title
+  message     String   @db.Text         // Full message (can include markdown)
+  
+  // Optional link
+  url         String?                   // Link to relevant page
+  
+  // Optional metadata (JSON stored as string)
+  // e.g., { "projectId": "...", "issueId": "..." }
+  metadata    String?  @db.Text
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATUS
+  // ═══════════════════════════════════════════════════════════════
+  
+  isRead      Boolean  @default(false)
+  readAt      DateTime?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  
+  // Indexes
+  @@index([userId])
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATION PREFERENCE - User notification settings
+// ═══════════════════════════════════════════════════════════════
+// Stores user's preferences for what notifications they want to receive.
+
+model NotificationPreference {
+  id              String   @id @default(cuid())
+  
+  // Link to user (one-to-one)
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // DELIVERY CHANNELS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // In-app notifications (always on, can't disable)
+  // inAppEnabled Boolean @default(true)
+  
+  // Email notifications
+  emailEnabled    Boolean  @default(true)
+  
+  // Browser push notifications (future feature)
+  pushEnabled     Boolean  @default(false)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // NOTIFICATION TYPES - What to notify about
+  // ═══════════════════════════════════════════════════════════════
+  
+  // New good first issues in bookmarked projects
+  newIssuesInBookmarked Boolean @default(true)
+  
+  // Program deadline reminders
+  programDeadlines      Boolean @default(true)
+  
+  // When user's PR gets merged
+  prMerged              Boolean @default(true)
+  
+  // Contribution streak milestones
+  streakMilestones      Boolean @default(true)
+  
+  // Program status changes (applications open, etc.)
+  programStatusChanges  Boolean @default(true)
+  
+  // Weekly digest email
+  weeklyDigest          Boolean @default(true)
+  
+  // System announcements
+  systemAnnouncements   Boolean @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // FREQUENCY SETTINGS
+  // ═══════════════════════════════════════════════════════════════
+  
+  // How often to send email digests
+  // "daily"   - Once a day
+  // "weekly"  - Once a week (default)
+  // "instant" - As things happen
+  emailFrequency  String  @default("weekly")
+  
+  // Quiet hours (don't send push notifications)
+  // Stored as "HH:MM-HH:MM" in user's timezone
+  quietHours      String?
+  
+  // User's timezone for scheduling
+  timezone        String  @default("UTC")
+  
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+// OPEN SOURCE ALTERNATIVES
+// ═══════════════════════════════════════════════════════════════════════════
+// A curated directory of open source alternatives to popular proprietary tools.
+// Organized by: Main Category → Domain → Tool Category (optional) → Alternatives
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN CATEGORY - Top level (Tech, Design, Video, Marketing, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are the ~10 high-level industry/field categories that users see first.
+// Examples: Tech, Design, Video & Audio, Marketing, Productivity, Business
+
+model AlternativeMainCategory {
+  id           String   @id @default(cuid())
+  slug         String   @unique    // "tech", "design", "video-audio"
+  name         String               // "Tech", "Design", "Video & Audio"
+  icon         String?              // Emoji "🖥️" or Lucide icon name "monitor"
+  description  String?              // Brief description of this category
+  displayOrder Int      @default(100)
+  
+  // Relations
+  domains      AlternativeDomain[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DOMAIN CATEGORY - Second level (Web Dev, DevOps, UI/UX, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are role/specialization categories within each main category.
+// Examples under "Tech": Web Development, Mobile Dev, DevOps, AI/ML, Cybersecurity
+
+model AlternativeDomain {
+  id             String   @id @default(cuid())
+  slug           String   @unique    // "web-development", "devops", "ui-ux-design"
+  name           String               // "Web Development", "DevOps", "UI/UX Design"
+  icon           String?              // Emoji "🌐" or Lucide icon name "globe"
+  description    String?              // Brief description of this domain
+  displayOrder   Int      @default(100)
+  
+  // Parent main category
+  mainCategoryId String
+  mainCategory   AlternativeMainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  toolCategories AlternativeToolCategory[]
+  alternatives   Alternative[]
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  @@index([mainCategoryId])
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOOL CATEGORY - Third level, OPTIONAL (IDEs, Terminals, API Tools, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// Optional sub-categorization within a domain. Not all domains need these.
+// Examples under "Web Development": IDEs & Editors, Terminals, API Tools, Databases
+
+model AlternativeToolCategory {
+  id           String   @id @default(cuid())
+  slug         String   @unique    // "ides-editors", "api-tools", "databases"
+  name         String               // "IDEs & Editors", "API Tools", "Databases"
+  icon         String?              // Emoji "💻" or Lucide icon name "code"
+  description  String?              // Brief description
+  displayOrder Int      @default(100)
+  
+  // Parent domain
+  domainId     String
+  domain       AlternativeDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  alternatives Alternative[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([domainId])
+  @@index([displayOrder])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROPRIETARY TOOL - The tools being replaced (Postman, Figma, Slack, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// These are the popular proprietary/paid tools that users want to replace.
+// Used for the "X → Y" display format (e.g., "Postman → Hoppscotch")
+
+model ProprietaryTool {
+  id          String   @id @default(cuid())
+  slug        String   @unique    // "postman", "figma", "slack"
+  name        String               // "Postman", "Figma", "Slack"
+  company     String?              // "Postman Inc", "Figma Inc", "Salesforce"
+  logo        String?              // URL to logo image
+  website     String?              // Official website URL
+  description String?              // Brief description
+  
+  // Relations - alternatives that replace this tool
+  alternatives AlternativeReplaces[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ALTERNATIVE - The open source tool (Hoppscotch, Penpot, Mattermost, etc.)
+// ═══════════════════════════════════════════════════════════════════════════
+// The main entity - an open source alternative to proprietary tools.
+// Contains all details about the tool including links, technical info, and metadata.
+
+model Alternative {
+  id          String   @id @default(cuid())
+  slug        String   @unique    // "hoppscotch", "penpot", "mattermost"
+  name        String               // "Hoppscotch", "Penpot", "Mattermost"
+  tagline     String?              // "Open source API development ecosystem"
+  description String?  @db.Text   // Longer description, markdown supported
+  
+  // ═══════════════════════════════════════════════════════════════
+  // VISUALS
+  // ═══════════════════════════════════════════════════════════════
+  logo        String?              // URL to logo image
+  screenshots String[]             // Array of screenshot URLs
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LINKS
+  // ═══════════════════════════════════════════════════════════════
+  website     String?              // Official website
+  githubUrl   String?              // GitHub repository URL
+  docsUrl     String?              // Documentation URL
+  demoUrl     String?              // Live demo or playground URL
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LINK TO PROJECT (if synced from GitHub)
+  // ═══════════════════════════════════════════════════════════════
+  // If this alternative's GitHub repo is in our Project table,
+  // we can show stars, good first issues, health grade, etc.
+  projectId   String?  @unique
+  project     Project? @relation(fields: [projectId], references: [id])
+  
+  // ═══════════════════════════════════════════════════════════════
+  // CATEGORIZATION
+  // ═══════════════════════════════════════════════════════════════
+  // Domain is required, tool category is optional
+  domainId         String
+  domain           AlternativeDomain @relation(fields: [domainId], references: [id])
+  
+  toolCategoryId   String?
+  toolCategory     AlternativeToolCategory? @relation(fields: [toolCategoryId], references: [id])
+  
+  // ═══════════════════════════════════════════════════════════════
+  // WHAT IT REPLACES (many-to-many)
+  // ═══════════════════════════════════════════════════════════════
+  replaces    AlternativeReplaces[]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TECHNICAL DETAILS
+  // ═══════════════════════════════════════════════════════════════
+  license          String?          // "MIT", "Apache-2.0", "AGPL-3.0"
+  languages        String[]         // Programming languages: ["TypeScript", "Go"]
+  platforms        String[]         // ["Web", "Desktop", "Mobile", "Self-hosted", "Cloud"]
+  deploymentOptions String[]        // ["Docker", "Kubernetes", "Binary", "Cloud"]
+  
+  // ═══════════════════════════════════════════════════════════════
+  // USER-FOCUSED METADATA
+  // ═══════════════════════════════════════════════════════════════
+  // "free"       - Completely free and open source
+  // "freemium"   - Free tier with paid features
+  // "open-core"  - Open source core, proprietary additions
+  // "paid-support" - Free software, paid support/hosting
+  pricingModel     String?
+  
+  // "easy"   - Simple setup, good docs
+  // "medium" - Some technical knowledge needed
+  // "hard"   - Complex setup, requires expertise
+  setupDifficulty  String?
+  
+  // "stable"       - Production ready
+  // "beta"         - Feature complete, may have bugs
+  // "alpha"        - Early development
+  // "experimental" - Proof of concept
+  maturityLevel    String?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATS (can be synced from GitHub if projectId exists)
+  // ═══════════════════════════════════════════════════════════════
+  stars            Int?
+  forks            Int?
+  lastUpdated      DateTime?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ADMIN & DISPLAY
+  // ═══════════════════════════════════════════════════════════════
+  isFeatured       Boolean  @default(false)  // Show in featured sections
+  isVerified       Boolean  @default(false)  // Manually verified by admin
+  displayOrder     Int      @default(100)
+  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  
+  @@index([domainId])
+  @@index([toolCategoryId])
+  @@index([isFeatured])
+  @@index([isVerified])
+  @@index([stars])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ALTERNATIVE REPLACES - Many-to-many: Alternative replaces ProprietaryTool
+// ═══════════════════════════════════════════════════════════════════════════
+// Links alternatives to the proprietary tools they replace.
+// One alternative can replace multiple tools (e.g., Mattermost replaces Slack AND Teams)
+// One proprietary tool can have multiple alternatives (e.g., Postman has Hoppscotch, Bruno, etc.)
+
+model AlternativeReplaces {
+  id              String   @id @default(cuid())
+  
+  alternativeId   String
+  alternative     Alternative @relation(fields: [alternativeId], references: [id], onDelete: Cascade)
+  
+  proprietaryId   String
+  proprietary     ProprietaryTool @relation(fields: [proprietaryId], references: [id], onDelete: Cascade)
+  
+  // Optional: How well does it replace? (for future feature)
+  // 0-100 score indicating how complete the replacement is
+  matchScore      Int?
+  
+  // Optional notes about the replacement
+  // e.g., "Missing feature X, but has Y instead"
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  
+  // An alternative can only be linked to a proprietary tool once
+  @@unique([alternativeId, proprietaryId])
+  @@index([alternativeId])
+  @@index([proprietaryId])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// OPEN SOURCE EVENTS
+// ═══════════════════════════════════════════════════════════════════════════
+// Events like conferences, summits, hackathons, and workshops happening
+// across the globe in the open source ecosystem.
+
+model Event {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  
+  // ═══════════════════════════════════════════════════════════════
+  // BASIC INFO
+  // ═══════════════════════════════════════════════════════════════
+  name            String               // "KubeCon North America 2024"
+  tagline         String?              // Short catchy description
+  description     String?   @db.Text   // Detailed description, markdown supported
+  logo            String?              // Event logo URL
+  bannerImage     String?              // Banner/hero image URL
+  websiteUrl      String?              // Official event website
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TYPE & CATEGORY
+  // ═══════════════════════════════════════════════════════════════
+  eventType       String?              // "conference", "summit", "hackathon", "workshop"
+  topics          String[]             // ["kubernetes", "cloud-native", "devops"]
+  audienceLevel   String?              // "all", "beginner", "intermediate", "advanced"
+  
+  // ═══════════════════════════════════════════════════════════════
+  // DATE & TIME
+  // ═══════════════════════════════════════════════════════════════
+  startDate       DateTime?
+  endDate         DateTime?
+  timezone        String?              // "America/Los_Angeles", "UTC", etc.
+  
+  // CFP & Registration Deadlines
+  cfpDeadline           DateTime?
+  cfpUrl                String?
+  registrationDeadline  DateTime?
+  earlyBirdDeadline     DateTime?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // LOCATION
+  // ═══════════════════════════════════════════════════════════════
+  format          String?              // "in-person", "virtual", "hybrid"
+  venue           String?
+  city            String?
+  country         String?
+  continent       String?              // "North America", "Europe", "Asia", etc.
+  virtualPlatform String?              // "Hopin", "Zoom", "YouTube", etc.
+  
+  // ═══════════════════════════════════════════════════════════════
+  // REGISTRATION & PRICING
+  // ═══════════════════════════════════════════════════════════════
+  registrationUrl String?
+  pricingType     String?              // "free", "paid", "freemium"
+  priceRange      String?              // "$0", "$100-500", "Free for students"
+  
+  // ═══════════════════════════════════════════════════════════════
+  // ORGANIZER
+  // ═══════════════════════════════════════════════════════════════
+  organizerName   String?
+  organizerLogo   String?
+  organizerUrl    String?
+  
+  // ═══════════════════════════════════════════════════════════════
+  // STATUS & VISIBILITY
+  // ═══════════════════════════════════════════════════════════════
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  
+  // ═══════════════════════════════════════════════════════════════
+  // TIMESTAMPS
+  // ═══════════════════════════════════════════════════════════════
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // ═══════════════════════════════════════════════════════════════
+  // INDEXES
+  // ═══════════════════════════════════════════════════════════════
+  @@index([startDate])
+  @@index([country])
+  @@index([eventType])
+  @@index([isActive, startDate])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SETTINGS (Generic key-value store for app configuration)
+// ═══════════════════════════════════════════════════════════════════════════
+// Used for storing various app settings like event table column configuration.
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique    // "eventTableConfig", "siteSettings", etc.
+  value     Json                // Flexible JSON storage
+  updatedAt DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPANY OS PORTALS
+// ═══════════════════════════════════════════════════════════════════════════
+// Links to open source portals/pages of various tech companies.
+// e.g., Google Open Source, Microsoft Open Source, Meta Open Source
+
+model CompanyPortal {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "Google", "Microsoft", "Meta"
+  logo            String?              // Company logo URL
+  portalUrl       String               // Link to their OS portal
+  notableProjects String?              // "Kubernetes, TensorFlow, Angular"
+  description     String?   @db.Text   // Optional description
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMMUNITIES
+// ═══════════════════════════════════════════════════════════════════════════
+// Online communities, groups, forums, subreddits related to open source.
+// e.g., r/opensource, Dev.to, Hashnode, Discord servers
+
+model Community {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "r/opensource", "Dev.to Community"
+  logo            String?              // Community logo/icon
+  url             String               // Link to community
+  description     String?   @db.Text   // What the community is about
+  platform        String?              // "reddit", "discord", "slack", "forum", "other"
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([platform])
+  @@index([name])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BLOGS & NEWS
+// ═══════════════════════════════════════════════════════════════════════════
+// News sites, blogs, newsletters, podcasts about open source.
+// e.g., Hacker News, The Changelog, TLDR Newsletter
+
+model Blog {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  
+  name            String               // "Hacker News", "The Changelog"
+  logo            String?              // Site logo
+  url             String               // Link to site
+  description     String?   @db.Text   // What the site covers
+  type            String?              // "blog", "news", "newsletter", "podcast"
+  
+  displayOrder    Int       @default(100)
+  isActive        Boolean   @default(true)
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  @@index([isActive])
+  @@index([type])
+  @@index([name])
 }

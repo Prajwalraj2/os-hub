@@ -103,8 +103,8 @@ export default async function AdminSyncPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Sync Management</h1>
-        <p className="text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Sync Management</h1>
+        <p className="text-muted-foreground">
           Monitor and trigger GitHub data synchronization
         </p>
       </div>
@@ -169,22 +169,22 @@ export default async function AdminSyncPage() {
                 {stats.projects.recentlySynced.map((project) => (
                   <div
                     key={project.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-3"
+                    className="flex items-center justify-between rounded-lg border p-3"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{project.fullName}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="font-medium text-foreground">{project.fullName}</p>
+                      <p className="text-xs text-muted-foreground">
                         {project.lastSyncedAt
                           ? formatRelativeTime(new Date(project.lastSyncedAt))
                           : "Never"}
                       </p>
                     </div>
-                    <span className="text-xs text-slate-400">{project.syncTier}</span>
+                    <span className="text-xs text-muted-foreground">{project.syncTier}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500 text-center py-4">No recent syncs</p>
+              <p className="text-sm text-muted-foreground text-center py-4">No recent syncs</p>
             )}
           </CardContent>
         </Card>
@@ -203,17 +203,17 @@ export default async function AdminSyncPage() {
                 {stats.projects.needingSync.map((project) => (
                   <div
                     key={project.id}
-                    className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 p-3"
+                    className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-500/10 p-3"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{project.fullName}</p>
+                      <p className="font-medium text-foreground">{project.fullName}</p>
                       <p className="text-xs text-amber-600">
                         {project.lastSyncedAt
                           ? `Last synced ${formatRelativeTime(new Date(project.lastSyncedAt))}`
                           : "Never synced"}
                       </p>
                     </div>
-                    <span className="text-xs text-slate-400">{project.syncTier}</span>
+                    <span className="text-xs text-muted-foreground">{project.syncTier}</span>
                   </div>
                 ))}
               </div>
@@ -236,17 +236,17 @@ export default async function AdminSyncPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <p className="text-sm text-slate-500">Total Users</p>
-              <p className="text-2xl font-bold text-slate-900">{stats.users.total}</p>
+            <div className="rounded-lg border bg-card p-4">
+              <p className="text-sm text-muted-foreground">Total Users</p>
+              <p className="text-2xl font-bold text-foreground">{stats.users.total}</p>
             </div>
-            <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+            <div className="rounded-lg border border-green-200 bg-green-500/10 p-4">
               <p className="text-sm text-green-600">Synced</p>
-              <p className="text-2xl font-bold text-green-700">{stats.users.synced}</p>
+              <p className="text-2xl font-bold text-green-700 dark:text-green-400">{stats.users.synced}</p>
             </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="rounded-lg border border-amber-200 bg-amber-500/10 p-4">
               <p className="text-sm text-amber-600">Not Synced</p>
-              <p className="text-2xl font-bold text-amber-700">{stats.users.notSynced}</p>
+              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{stats.users.notSynced}</p>
             </div>
           </div>
         </CardContent>
@@ -265,16 +265,16 @@ function StatCard({
   color: "violet" | "green" | "amber" | "red";
 }) {
   const colors = {
-    violet: "border-violet-200 bg-violet-50",
-    green: "border-green-200 bg-green-50",
-    amber: "border-amber-200 bg-amber-50",
-    red: "border-red-200 bg-red-50",
+    violet: "border-violet-200 bg-violet-500/10",
+    green: "border-green-200 bg-green-500/10",
+    amber: "border-amber-200 bg-amber-500/10",
+    red: "border-red-200 bg-red-500/10",
   };
 
   return (
     <div className={`rounded-lg border p-4 ${colors[color]}`}>
-      <p className="text-sm text-slate-600">{label}</p>
-      <p className="text-2xl font-bold text-slate-900">{value}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-2xl font-bold text-foreground">{value}</p>
     </div>
   );
 }
@@ -289,10 +289,10 @@ function TierCard({
   description: string;
 }) {
   const colors: Record<string, string> = {
-    hot: "bg-red-100 text-red-700 border-red-200",
-    warm: "bg-orange-100 text-orange-700 border-orange-200",
-    cold: "bg-blue-100 text-blue-700 border-blue-200",
-    frozen: "bg-slate-100 text-slate-700 border-slate-200",
+    hot: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-200",
+    warm: "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-200",
+    cold: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200",
+    frozen: "bg-muted text-foreground border",
   };
 
   return (

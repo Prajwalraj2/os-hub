@@ -87,8 +87,8 @@ export function UserRoleManager({ userId, currentRole, userName }: UserRoleManag
 
       {/* Warning for admin promotion */}
       {role === "admin" && currentRole !== "admin" && (
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3">
-          <p className="text-sm text-amber-700">
+        <div className="rounded-lg bg-amber-500/10 border border-amber-200 p-3">
+          <p className="text-sm text-amber-700 dark:text-amber-400">
             ⚠️ Promoting to admin gives full access to all admin features including user management.
           </p>
         </div>
@@ -96,22 +96,22 @@ export function UserRoleManager({ userId, currentRole, userName }: UserRoleManag
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Role updated successfully!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Role updated successfully!</p>
         </div>
       )}
 
       {/* Role descriptions */}
-      <div className="rounded-lg bg-slate-50 p-4 space-y-2">
-        <p className="text-sm font-medium text-slate-700">Role Permissions:</p>
-        <ul className="text-sm text-slate-600 space-y-1">
+      <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+        <p className="text-sm font-medium text-foreground">Role Permissions:</p>
+        <ul className="text-sm text-muted-foreground space-y-1">
           <li><strong>User:</strong> Can browse projects, bookmark, and view their dashboard</li>
           <li><strong>Admin:</strong> Full access to admin portal, can manage projects, programs, and users</li>
         </ul>

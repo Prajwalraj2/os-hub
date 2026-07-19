@@ -102,6 +102,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
     
     // Fields that can be updated by admin
+    // (categoryId accepts a Category id to tag the project, or null to untag)
     const allowedFields = [
       "description",
       "homepageUrl",
@@ -112,6 +113,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       "healthGrade",
       "syncTier",
       "topics",
+      "categoryId",
     ];
     
     // Build update data

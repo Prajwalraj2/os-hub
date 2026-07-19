@@ -115,7 +115,7 @@ export function ProjectEditForm({ project }: ProjectEditFormProps) {
         <div className="flex items-center justify-between">
           <div>
             <Label htmlFor="isArchived">Archived</Label>
-            <p className="text-xs text-slate-500">Mark project as archived</p>
+            <p className="text-xs text-muted-foreground">Mark project as archived</p>
           </div>
           <Switch
             id="isArchived"
@@ -127,7 +127,7 @@ export function ProjectEditForm({ project }: ProjectEditFormProps) {
         <div className="flex items-center justify-between">
           <div>
             <Label htmlFor="hasGoodFirstIssues">Has Good First Issues</Label>
-            <p className="text-xs text-slate-500">Project has beginner-friendly issues</p>
+            <p className="text-xs text-muted-foreground">Project has beginner-friendly issues</p>
           </div>
           <Switch
             id="hasGoodFirstIssues"
@@ -187,20 +187,20 @@ export function ProjectEditForm({ project }: ProjectEditFormProps) {
             <SelectItem value="frozen">Frozen (manual only)</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-slate-500">How often the project is synced from GitHub</p>
+        <p className="text-xs text-muted-foreground">How often the project is synced from GitHub</p>
       </div>
 
       {/* Error Message */}
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-lg bg-red-500/10 border border-red-200 p-3">
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {/* Success Message */}
       {saved && (
-        <div className="rounded-lg bg-green-50 border border-green-200 p-3">
-          <p className="text-sm text-green-700">Changes saved successfully!</p>
+        <div className="rounded-lg bg-green-500/10 border border-green-200 p-3">
+          <p className="text-sm text-green-700 dark:text-green-400">Changes saved successfully!</p>
         </div>
       )}
 

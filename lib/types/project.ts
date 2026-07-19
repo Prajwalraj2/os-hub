@@ -36,6 +36,7 @@ export interface ProjectListItem {
   githubPushedAt: string | null;
   lastSyncedAt: string | null;
   programProjects: ProjectProgram[];
+  category: { id: string; slug: string; name: string; icon: string | null } | null;
 }
 
 // API Response types

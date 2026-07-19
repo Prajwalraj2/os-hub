@@ -80,8 +80,8 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Users</h1>
-        <p className="text-slate-500">
+        <h1 className="text-2xl font-bold text-foreground">Users</h1>
+        <p className="text-muted-foreground">
           Manage users and roles ({data.totalCount} total, {data.adminCount} admins)
         </p>
       </div>
@@ -95,30 +95,30 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-lg border border-slate-200 overflow-hidden">
+          <div className="rounded-lg border overflow-hidden">
             <table className="w-full">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-muted/50 border-b border">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     User
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Role
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Stats
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Joined
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-border bg-card">
                 {data.users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={user.id} className="hover:bg-muted/50 transition-colors">
                     {/* User Info */}
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -129,15 +129,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                             className="h-8 w-8 rounded-full"
                           />
                         ) : (
-                          <div className="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center">
-                            <span className="text-xs text-slate-500">
+                          <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
+                            <span className="text-xs text-muted-foreground">
                               {user.name?.[0] || "?"}
                             </span>
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-slate-900">{user.name || "Unknown"}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="font-medium text-foreground">{user.name || "Unknown"}</p>
+                          <p className="text-xs text-muted-foreground">
                             {user.githubUsername ? `@${user.githubUsername}` : user.email}
                           </p>
                         </div>
@@ -148,7 +148,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                     <td className="px-4 py-3">
                       <Badge
                         variant={user.role === "admin" ? "default" : "secondary"}
-                        className={user.role === "admin" ? "bg-violet-100 text-violet-700 border-violet-200" : ""}
+                        className={user.role === "admin" ? "bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-200" : ""}
                       >
                         {user.role}
                       </Badge>
@@ -156,7 +156,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
 
                     {/* Stats */}
                     <td className="px-4 py-3">
-                      <div className="text-sm text-slate-600">
+                      <div className="text-sm text-muted-foreground">
                         {user.githubFollowers !== null && (
                           <span className="mr-3">{user.githubFollowers} followers</span>
                         )}
@@ -164,14 +164,14 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                           <span>{user.totalPRsMerged} PRs merged</span>
                         )}
                         {user.githubFollowers === null && user.totalPRsMerged === null && (
-                          <span className="text-slate-400">Not synced</span>
+                          <span className="text-muted-foreground">Not synced</span>
                         )}
                       </div>
                     </td>
 
                     {/* Joined */}
                     <td className="px-4 py-3">
-                      <span className="text-sm text-slate-500">
+                      <span className="text-sm text-muted-foreground">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </span>
                     </td>
@@ -180,7 +180,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                     <td className="px-4 py-3 text-right">
                       <Link
                         href={`/admin/users/${user.id}`}
-                        className="text-sm text-violet-600 hover:text-violet-700"
+                        className="text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400"
                       >
                         View Details →
                       </Link>
@@ -190,7 +190,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
 
                 {data.users.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
                       No users found
                     </td>
                   </tr>
@@ -202,14 +202,14 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
           {/* Pagination */}
           {data.totalPages > 1 && (
             <div className="flex items-center justify-between mt-4">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 Page {data.currentPage} of {data.totalPages}
               </p>
               <div className="flex gap-2">
                 {data.currentPage > 1 && (
                   <Link
                     href={`/admin/users?page=${data.currentPage - 1}`}
-                    className="px-3 py-1 text-sm border rounded hover:bg-slate-50"
+                    className="px-3 py-1 text-sm border rounded hover:bg-muted/50"
                   >
                     Previous
                   </Link>
@@ -217,7 +217,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
                 {data.currentPage < data.totalPages && (
                   <Link
                     href={`/admin/users?page=${data.currentPage + 1}`}
-                    className="px-3 py-1 text-sm border rounded hover:bg-slate-50"
+                    className="px-3 py-1 text-sm border rounded hover:bg-muted/50"
                   >
                     Next
                   </Link>
